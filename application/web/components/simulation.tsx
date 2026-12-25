@@ -8,6 +8,8 @@ type Unit = "usdc" | "idr";
 type Mark = "agree" | "extend" | "dispute" | "decline";
 type Answer = [mark: Mark, label: string];
 interface Step {
+  /** Days since the client paid. The time bars are drawn from it. */
+  day: number;
   title: string;
   text: string;
   /** Contract function behind this step, or null when it happens off-chain. */
@@ -35,6 +37,10 @@ const SPOT: Record<Place, [x: string, y: string]> = {
   lock: ["50%", "80%"],
   fee: ["86%", "80%"],
 };
+/** Days after the deposit. The contract keeps the last 3 days of an option free for review and swapping. */
+const DEADLINE = 14;
+const EXTENDED = 17;
+const OPTION_END = 20;
 const STEP_MS = 4_600;
 const TRAVEL_MS = 1_050;
 const ANSWER_MS = 1_000;
@@ -47,61 +53,67 @@ const ICONS: Record<Mark, string> = {
 };
 
 const OPENING: Step[] = [
-  { title: "They agree on the job", text: "Freelancer and client settle the work, price and deadline in chat. Here it is 1,000 USDC for 14 days of work.", call: null, says: { freelancer: ["agree", "Agreed"], client: ["agree", "Agreed"] } },
-  { title: "The client locks the payment", text: "The client checks the terms and deposits 1,000 USDC. The deadline starts counting now.", call: "fundOrder", says: { client: ["agree", "Accepted"] }, moves: [["client", "vault", 1000]] },
-  { title: "The freelancer locks a rate", text: "The freelancer pays a 20 USDC premium. A seller locks Rp15.2 million, enough to swap 950 USDC at Rp16,000.", call: "acceptOption", says: { seller: ["agree", "Accepted"] }, moves: [["freelancer", "seller", 20], ["seller", "lock", 15.2, "idr"]] },
+  { day: 0, title: "They agree on the job", text: "Freelancer and client settle the work, price and deadline in chat. Here it is 1,000 USDC for 14 days of work.", call: null, says: { freelancer: ["agree", "Agreed"], client: ["agree", "Agreed"] } },
+  { day: 0, title: "The client locks the payment", text: "The client checks the terms and deposits 1,000 USDC. The deadline starts counting now.", call: "fundOrder", says: { client: ["agree", "Accepted"] }, moves: [["client", "vault", 1000]] },
+  { day: 1, title: "The freelancer locks a rate", text: "The freelancer pays a 20 USDC premium. A seller locks Rp15.2 million, enough to swap 950 USDC at Rp16,000 until day 20.", call: "acceptOption", says: { seller: ["agree", "Accepted"] }, moves: [["freelancer", "seller", 20], ["seller", "lock", 15.2, "idr"]] },
 ];
 
-const DELIVER: Step = { title: "The freelancer delivers", text: "The files are handed over. The client has 48 hours to check them.", call: "submitWork", work: 100, says: { freelancer: ["agree", "Delivered"] } };
-const PAY: Step = { title: "The client accepts the work", text: "The freelancer receives 950 USDC after the 5% fee, and the client leaves a rating on-chain.", call: "confirmCompletion", work: 100, says: { client: ["agree", "Accepted"] }, moves: [["vault", "freelancer", 950], ["vault", "fee", 50]] };
+const WORK: Step = { day: 7, title: "The freelancer works", text: "The payment is already locked, so the freelancer can focus on the job. Both clocks keep running.", call: null, work: 60 };
+const DELIVER: Step = { day: 12, title: "The freelancer delivers", text: "The files are handed over. The client has 48 hours to check them.", call: "submitWork", work: 100, says: { freelancer: ["agree", "Delivered"] } };
+const PAY: Step = { day: 13, title: "The client accepts the work", text: "The freelancer receives 950 USDC after the 5% fee, and the client leaves a rating on-chain.", call: "confirmCompletion", work: 100, says: { client: ["agree", "Accepted"] }, moves: [["vault", "freelancer", 950], ["vault", "fee", 50]] };
 
 const SCENARIOS: { name: string; steps: Step[] }[] = [
   {
     name: "Rate falls",
     steps: [
       ...OPENING,
+      WORK,
       DELIVER,
       { ...PAY, rate: 15_000 },
-      { title: "The freelancer swaps at the locked rate", text: "The market now pays Rp14.25 million for 950 USDC. The option still pays Rp15.2 million, so the freelancer uses it.", call: "exercise", work: 100, rate: 15_000, says: { freelancer: ["agree", "Swap"] }, moves: [["freelancer", "seller", 950], ["lock", "freelancer", 15.2, "idr"]] },
+      { day: 15, title: "The freelancer swaps at the locked rate", text: "The market now pays Rp14.25 million for 950 USDC. The option still pays Rp15.2 million, so the freelancer uses it.", call: "exercise", work: 100, rate: 15_000, says: { freelancer: ["agree", "Swap"] }, moves: [["freelancer", "seller", 950], ["lock", "freelancer", 15.2, "idr"]] },
     ],
   },
   {
     name: "Rate rises",
     steps: [
       ...OPENING,
+      WORK,
       DELIVER,
       { ...PAY, rate: 17_000 },
-      { title: "The freelancer lets the option end", text: "The market pays Rp16.15 million, more than the locked rate. The seller takes the rupiah back and keeps the premium.", call: "release", work: 100, rate: 17_000, says: { freelancer: ["decline", "Not needed"] }, moves: [["lock", "seller", 15.2, "idr"]] },
+      { day: 20, title: "The freelancer lets the option end", text: "The market pays Rp16.15 million, more than the locked rate. The seller takes the rupiah back and keeps the premium.", call: "release", work: 100, rate: 17_000, says: { freelancer: ["decline", "Not needed"] }, moves: [["lock", "seller", 15.2, "idr"]] },
     ],
   },
   {
     name: "More time",
     steps: [
       ...OPENING,
-      { title: "The freelancer asks for more time", text: "The option runs to day 20, so the deadline can move from day 14 to day 17 at most. The last 3 days are for review and swapping.", call: "requestExtension", work: 70, says: { freelancer: ["extend", "3 more days?"] } },
-      { title: "The client agrees", text: "Only the client can move the deadline. The payment stays locked and the rate is still covered.", call: "extendDeadline", work: 70, says: { client: ["extend", "Extended"] } },
-      DELIVER,
-      PAY,
+      { ...WORK, work: 40 },
+      { day: 13, title: "The freelancer asks for more time", text: "The option runs to day 20, so the deadline can move from day 14 to day 17 at most. The last 3 days are for review and swapping.", call: "requestExtension", work: 70, says: { freelancer: ["extend", "3 more days?"] } },
+      { day: 13, title: "The client agrees", text: "Only the client can move the deadline. The payment stays locked and the rate is still covered.", call: "extendDeadline", work: 70, says: { client: ["extend", "Extended"] } },
+      { ...DELIVER, day: 16 },
+      { ...PAY, day: 17 },
     ],
   },
   {
     name: "Refund",
     steps: [
       ...OPENING,
-      { title: "The deadline passes", text: "Nothing was delivered in time, and the freelancer can no longer hand in the work.", call: null, work: 40 },
-      { title: "The client takes everything back", text: "All 1,000 USDC returns to the client, without a fee or an arbiter.", call: "claimRefund", work: 40, says: { client: ["decline", "Refund"] }, moves: [["vault", "client", 1000]] },
-      { title: "The option ends too", text: "There is no USDC to swap, so the rupiah goes back to the seller. The premium stays with them.", call: "release", work: 40, moves: [["lock", "seller", 15.2, "idr"]] },
+      { ...WORK, work: 40 },
+      { day: 15, title: "The deadline passes", text: "Nothing was delivered in time, and the freelancer can no longer hand in the work.", call: null, work: 40 },
+      { day: 15, title: "The client takes everything back", text: "All 1,000 USDC returns to the client, without a fee or an arbiter.", call: "claimRefund", work: 40, says: { client: ["decline", "Refund"] }, moves: [["vault", "client", 1000]] },
+      { day: 15, title: "The option ends too", text: "There is no USDC to swap, so the rupiah goes back to the seller. The premium stays with them.", call: "release", work: 40, moves: [["lock", "seller", 15.2, "idr"]] },
     ],
   },
   {
     name: "Dispute",
     steps: [
       ...OPENING,
+      WORK,
       DELIVER,
-      { title: "The client rejects the work", text: "The payment stays locked while both sides add evidence and try to agree.", call: "rejectWork", work: 100, disputed: true, says: { client: ["dispute", "Rejected"] } },
-      { title: "They try to agree on a split", text: "The freelancer proposes a split, and accepting it would close the order at once. Here the client turns it down.", call: "proposeSettlement", work: 100, disputed: true, says: { freelancer: ["agree", "Proposed"], client: ["decline", "Declined"] } },
-      { title: "The arbiter splits the payment", text: "The arbiter awards 600 USDC to the freelancer and returns 400 to the client. No fee is taken.", call: "resolveDispute", work: 100, says: { vault: ["agree", "Arbiter decided"] }, moves: [["vault", "freelancer", 600], ["vault", "client", 400]] },
-      { title: "The option shrinks to match", text: "Only the 600 USDC that was paid can be swapped, so Rp5.6 million goes back to the seller early.", call: "releaseExcess", work: 100, moves: [["lock", "seller", 5.6, "idr"]] },
+      { day: 13, title: "The client rejects the work", text: "The payment stays locked while both sides add evidence and try to agree.", call: "rejectWork", work: 100, disputed: true, says: { client: ["dispute", "Rejected"] } },
+      { day: 14, title: "They try to agree on a split", text: "The freelancer proposes a split, and accepting it would close the order at once. Here the client turns it down.", call: "proposeSettlement", work: 100, disputed: true, says: { freelancer: ["agree", "Proposed"], client: ["decline", "Declined"] } },
+      { day: 15, title: "The arbiter splits the payment", text: "The arbiter awards 600 USDC to the freelancer and returns 400 to the client. No fee is taken.", call: "resolveDispute", work: 100, says: { vault: ["agree", "Arbiter decided"] }, moves: [["vault", "freelancer", 600], ["vault", "client", 400]] },
+      { day: 15, title: "The option shrinks to match", text: "Only the 600 USDC that was paid can be swapped, so Rp5.6 million goes back to the seller early.", call: "releaseExcess", work: 100, moves: [["lock", "seller", 5.6, "idr"]] },
     ],
   },
 ];
@@ -120,6 +132,38 @@ function balances(steps: Step[], step: number, phase: Phase) {
     }
   });
   return total;
+}
+interface Clock {
+  label: string;
+  note: string;
+  /** Length of the bar in days, and how much of it has passed. */
+  end: number;
+  passed: number;
+  state: "waiting" | "running" | "stopped";
+}
+const left = (days: number) => (days === 1 ? "1 day left" : `${days} days left`);
+
+/** Both clocks follow from the contract calls made so far, so they cannot disagree with the story. */
+function clocks(steps: Step[], step: number) {
+  const { day } = steps[step]!;
+  const dayOf = (call: string) => steps.slice(0, step + 1).find((s) => s.call === call)?.day;
+  const delivered = dayOf("submitWork");
+  const used = dayOf("exercise");
+  const released = dayOf("release");
+  const end = dayOf("extendDeadline") === undefined ? DEADLINE : EXTENDED;
+  const funded = dayOf("fundOrder") !== undefined;
+  const working = funded && delivered === undefined && day <= end;
+
+  const work: Clock = { label: "Work deadline", end, passed: Math.min(delivered ?? day, end), state: "stopped", note: "Deadline missed" };
+  if (!funded) Object.assign(work, { state: "waiting", note: "Starts at the deposit" });
+  else if (working) Object.assign(work, { state: "running", note: left(end - day) });
+  else if (delivered !== undefined) work.note = `Delivered on day ${delivered}`;
+
+  const option: Clock = { label: "Rate option", end: OPTION_END, passed: used ?? released ?? day, state: "running", note: left(OPTION_END - day) };
+  if (dayOf("acceptOption") === undefined) Object.assign(option, { state: "waiting", note: "Not bought yet" });
+  else if (used !== undefined) Object.assign(option, { state: "stopped", note: `Used on day ${used}` });
+  else if (released !== undefined) Object.assign(option, { state: "stopped", note: `Ended on day ${released}` });
+  return { funded, working, delivered: delivered !== undefined, bars: [work, option] };
 }
 const dollars = (n: number) => n.toLocaleString("en-US");
 /** Sums of decimals such as 15.2 - 5.6 need rounding before they are shown. */
@@ -154,6 +198,7 @@ export function Simulation() {
   const now = steps[step]!;
   const ended = step === steps.length - 1;
   const { usdc: money, idr } = balances(steps, step, phase);
+  const time = clocks(steps, step);
   const market = now.rate ?? 16_000;
   const beat = `${scenario}-${step}`;
   const both = Boolean(now.says?.freelancer && now.says.client);
@@ -201,14 +246,17 @@ export function Simulation() {
       <div className="stage" ref={stage} role="img" aria-label={`Freelancer holds ${money.freelancer} USDC and ${millions(idr.freelancer)}, client holds ${money.client} USDC, ${money.vault} USDC is locked in escrow. Option seller holds ${money.seller} USDC and ${millions(idr.seller)}, with ${millions(idr.lock)} locked for the option.`}>
         <div className="wire across" />
         <div className="wire below" />
-        <div className="node person freelancer" style={{ left: SPOT.freelancer[0] }}>
+        <div className={`node person freelancer${time.working ? " working" : ""}`} style={{ left: SPOT.freelancer[0] }}>
           <Says key={beat} answer={now.says?.freelancer} onChain={Boolean(now.call)} />
           <svg viewBox="0 0 100 100">
             <circle cx="50" cy="50" r="49" />
             <circle className="progress" cx="50" cy="50" r="48.5" pathLength={100} strokeDashoffset={100 - (now.work ?? 0)} opacity={now.work ? 1 : 0} />
+            {time.working && <circle className="orbit" cx="50" cy="50" r="44" pathLength={100} />}
           </svg>
           <div><Amount value={dollars(money.freelancer)} /><br /><small>USDC</small>{idr.freelancer > 0 && <strong className="idr">+ {millions(idr.freelancer)}</strong>}</div>
-          <span className="name">Freelancer{now.work ? <small>Job {now.work}% done</small> : null}</span>
+          <span className="name">Freelancer{time.funded && (
+            <small>{time.working ? <>Working<i className="typing" aria-hidden="true"><i /><i /><i /></i></> : time.delivered ? "Work delivered" : `Stopped at ${now.work}%`}</small>
+          )}</span>
         </div>
         <div className="node person client" style={{ left: SPOT.client[0] }}>
           <Says key={beat} answer={now.says?.client} late={both} onChain={Boolean(now.call) && !both} />
@@ -239,6 +287,18 @@ export function Simulation() {
       </div>
 
       <p className="market">Market rate <strong className="pop" key={`${scenario}-${market}`}>Rp{market.toLocaleString("en-US")}</strong> per USDC</p>
+      <div className="clocks">
+        <p className="day">Day <strong className="pop" key={`${scenario}-${now.day}`}>{now.day}</strong></p>
+        {time.bars.map(({ label, note, end, passed, state }) => (
+          <div className={`clock ${state}`} key={label}>
+            <span>{label}</span>
+            <div className="track">
+              <div className="term" style={{ width: `${(end / OPTION_END) * 100}%` }}><i style={{ width: `${state === "waiting" ? 0 : (passed / end) * 100}%` }} /></div>
+            </div>
+            <strong>{note}</strong>
+          </div>
+        ))}
+      </div>
       <ol className="steps" aria-label="Steps" style={{ gridTemplateColumns: `repeat(${steps.length}, 1fr)` }}>
         {steps.map((s, i) => (
           <li key={s.title} className={i < step ? "past" : i === step ? (playing ? "now playing" : "now") : ""}>
@@ -254,9 +314,13 @@ export function Simulation() {
           <p key={`${beat}-text`}>{now.text}</p>
           <p key={`${beat}-call`} className="call">{now.call ? <>Contract call: <code>{now.call}()</code></> : "Nothing is sent to the blockchain in this step."}</p>
         </div>
-        <button className="cta" onClick={() => (playing ? setPlaying(false) : goTo(scenario, ended ? 0 : step + (step ? 0 : 1), true))}>
-          {playing ? "Pause" : ended ? "Watch again" : "Play"}
-        </button>
+        <div className="controls">
+          <button className="cta" disabled={step === 0} onClick={() => goTo(scenario, step - 1, playing)} aria-label="Undo, go back one step">Undo</button>
+          <button className="cta" onClick={() => (playing ? setPlaying(false) : goTo(scenario, ended ? 0 : step + (step ? 0 : 1), true))}>
+            {playing ? "Pause" : ended ? "Watch again" : "Play"}
+          </button>
+          <button className="cta" disabled={ended} onClick={() => goTo(scenario, step + 1, playing)} aria-label="Skip to the next step">Skip</button>
+        </div>
       </div>
     </div>
   );
