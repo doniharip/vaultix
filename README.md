@@ -68,3 +68,5 @@ After changing a contract, run `npm run build:contracts` to update the ABI in th
 - **The arbiter is centralized.** They can only divide the payment between the two sides, but you still have to trust their decision.
 - **An option can end during a long dispute.** The demo warns about this when the chosen term is short.
 - **Mock rupiah.** `MockIDR` stands in for a rupiah stablecoin and has no value.
+
+The product requirements are in [PRD.md](PRD.md), in Indonesian.
