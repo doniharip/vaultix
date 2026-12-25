@@ -1,1 +1,70 @@
-# vaultix
+# Vaultix
+
+Escrow for Indonesian freelancers who are paid in USDC, with an option to lock the rupiah rate.
+
+The client's payment is locked in a smart contract until the work is settled. If the freelancer wants protection from a falling rate, a third user, the option seller, locks rupiah for them in return for a premium.
+
+> **Status: local demo.** The contracts have not been audited and only use mock tokens. Do not use this with real money.
+
+## How it works
+
+1. The freelancer sends an order with the work, price and time to finish.
+2. The client checks it and deposits the full price in USDC.
+3. Optional: the freelancer requests an option, for example 950 USDC at Rp16,000. A seller accepts by locking the full Rp15,200,000, and receives the premium at once.
+4. The freelancer delivers. The client accepts, or stays silent for 48 hours, and the freelancer is paid minus a 5% fee.
+5. If the market rate is now lower, the freelancer swaps at the locked rate. If it is higher, they sell at the market and the seller takes the rupiah back.
+
+| What happens | Result |
+|---|---|
+| Nothing is delivered by the deadline, or the freelancer gives up | The client gets a full refund. The option ends and the seller keeps the premium |
+| The client rejects delivered work | Both sides can agree on a split. If they cannot, the arbiter decides |
+| The arbiter does not answer for 7 days | The payment can be split in half |
+| The freelancer needs more time | The client can move the deadline, up to 3 days before the option ends |
+
+The contracts never read a market rate. The freelancer decides whether to swap, so no price oracle is needed.
+
+## Run it
+
+You need Node.js 24 or 26 and [Foundry](https://getfoundry.sh). On Windows, Foundry also needs the Microsoft Visual C++ Redistributable x64. Next.js 16 does not work with the Node.js 27 alpha.
+
+```sh
+cd application
+npm run setup   # once: installs libraries and compiles the contracts
+npm run dev     # local blockchain, backend and website
+```
+
+Stop `npm run dev` before running `npm run setup` again, because Windows locks files that are in use.
+
+- <http://localhost:3000> is the landing page, with an animated walkthrough of five deals.
+- <http://localhost:3000/demo> is the working demo. Pick a role and choose **Enter demo**. You do not need MetaMask.
+
+On the Options page you can change the displayed market rate to try both outcomes.
+
+The demo wallets come from Anvil and their private keys are public, so never send real assets to them. In the local demo the arbiter can decide a dispute right away. The testnet deploy script gives both sides 48 hours to negotiate first.
+
+## Test
+
+```sh
+cd application
+npm test
+```
+
+- **Contracts:** unit, time limit, fuzz, invariant and reentrancy tests
+- **Backend:** API tests, plus full order and option flows run against Anvil
+
+## Structure
+
+| Folder | Contents |
+|---|---|
+| `application/contracts` | `VaultixEscrow`, `VaultixOptions`, the mock tokens, tests and the deploy script |
+| `application/backend` | Fastify API, event indexer and the keeper that enforces time limits |
+| `application/web` | Next.js landing page (`/`) and demo (`/demo`) |
+
+After changing a contract, run `npm run build:contracts` to update the ABI in the backend and website.
+
+## Limitations
+
+- **No database.** Sample profiles and agreements live in `application/backend/src/seed.ts`. New profiles, agreements, evidence and reviews are lost when the backend stops, and `npm run dev` starts a fresh local blockchain.
+- **The arbiter is centralized.** They can only divide the payment between the two sides, but you still have to trust their decision.
+- **An option can end during a long dispute.** The demo warns about this when the chosen term is short.
+- **Mock rupiah.** `MockIDR` stands in for a rupiah stablecoin and has no value.
