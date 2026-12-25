@@ -1,0 +1,46 @@
+/* Tokens and parts shared by the landing page and the demo. Values come from ui.md. */
+:root {
+  --bg: #000;
+  --fg: #fff;
+  --soft: rgba(255, 255, 255, .72);
+  --line: rgba(255, 255, 255, .28);
+  --pad-x: clamp(20px, 6.95vw, 120px);
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { min-height: 100%; margin: 0; background: var(--bg); color: var(--fg); }
+html { scroll-behavior: smooth; }
+body { font-family: "Poppins", sans-serif; font-size: 16px; line-height: 1.6; -webkit-font-smoothing: antialiased; overflow-x: clip; }
+h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; padding: 0; }
+button, input, select, textarea { font: inherit; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+::selection { background: #fff; color: #000; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.logo { display: flex; align-items: center; gap: 8px; color: #fff; text-decoration: none; font-size: 15px; letter-spacing: -.01em; }
+.logo-mark { width: 26px; height: 24px; margin-right: 2px; background: #fff; clip-path: polygon(0 0, 34% 0, 50% 52%, 66% 0, 100% 0, 66% 100%, 34% 100%); }
+.logo b { font-weight: 700; }
+.logo span { font-weight: 400; }
+
+.nav-links { display: flex; gap: clamp(20px, 4.1vw, 60px); list-style: none; }
+.nav-links a { color: #fff; text-decoration: none; font-size: 15px; font-weight: 500; position: relative; }
+.nav-links a::after { content: ""; position: absolute; left: 0; right: 0; bottom: -4px; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: right; transition: transform .35s ease; }
+.nav-links a:hover::after, .nav-links a[aria-current]::after { transform: scaleX(1); transform-origin: left; }
+
+.arrow { width: 38px; height: 38px; border-radius: 50%; border: 2.5px solid #fff; padding: 0; background: transparent; color: #fff; display: grid; place-items: center; cursor: pointer; transition: background .25s, color .25s; }
+.arrow svg { width: 18px; height: 18px; }
+.arrow:hover { background: #fff; color: #000; }
+
+.cta { flex: none; padding: 0 15px; min-height: 48px; display: inline-flex; align-items: center; justify-content: center; border: 1.5px solid rgba(255, 255, 255, .85); border-radius: 6px; background: rgba(0, 0, 0, .15); color: #fff; font-size: 14px; font-weight: 400; text-decoration: none; cursor: pointer; transition: background .25s, color .25s; }
+.cta:hover:not(:disabled) { background: #fff; color: #000; }
+.cta:disabled { opacity: .45; cursor: default; }
+
+@media (max-width: 640px) {
+  .nav-links { gap: 16px; }
+  .nav-links a, .logo { font-size: 13px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+}
