@@ -30,7 +30,8 @@ export const config = {
   webOrigin: env.WEB_ORIGIN || "http://localhost:3000",
   port: Number(env.PORT || 4000),
   keeperKey: (env.KEEPER_PRIVATE_KEY || (local ? localKeeperKey() : undefined)) as Hex | undefined,
-  demoSeed: env.DEMO_SEED ? env.DEMO_SEED === "true" : local,
+  // Fitur demo (data contoh dan kurs yang bisa diubah siapa pun) tidak pernah aktif di luar blockchain lokal.
+  demoSeed: local && env.DEMO_SEED !== "false",
 };
 
 export type Config = typeof config;

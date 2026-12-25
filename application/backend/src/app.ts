@@ -79,7 +79,7 @@ export async function buildApp(config: Config, store: Store, chain: Chain, logge
   async function auth(request: FastifyRequest): Promise<Address> {
     const token = request.cookies[COOKIE];
     const wallet = token && (await store.getSession(token));
-    if (!wallet) throw new HttpError(401, "Sign in with a wallet first");
+    if (!wallet) throw new HttpError(401, "Sign in first");
     return wallet;
   }
 

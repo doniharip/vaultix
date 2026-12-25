@@ -41,6 +41,8 @@ export function Header() {
             <p>Signed in as <strong>{me.name || short(me.wallet)}</strong></p>
             <button className="cta" onClick={() => run(logout)} disabled={busy}>Sign out</button>
           </>
+        ) : !ready ? (
+          <p>{error ? "Not connected." : "Loading…"}</p>
         ) : (
           <>
             <p>{isLocal ? "Pick a role to try. No wallet needed." : "Connect a wallet to start."}</p>
@@ -49,10 +51,10 @@ export function Header() {
                 <select aria-label="Demo wallet" value={demo} onChange={(e) => setDemo(Number(e.target.value))}>
                   {DEMO_WALLETS.map((w) => <option key={w.index} value={w.index}>{w.label}</option>)}
                 </select>
-                <button className="cta solid" onClick={() => run(() => login(demo))} disabled={busy || !ready}>Enter demo</button>
+                <button className="cta solid" onClick={() => run(() => login(demo))} disabled={busy}>Enter demo</button>
               </>
             )}
-            <button className="cta" onClick={() => run(() => login())} disabled={busy || !ready}>Connect wallet</button>
+            <button className="cta" onClick={() => run(() => login())} disabled={busy}>Connect wallet</button>
           </>
         )}
       </div>

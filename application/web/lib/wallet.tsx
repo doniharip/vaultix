@@ -231,7 +231,8 @@ function useWalletState() {
     reader!.readContract({ address: config!.escrow, abi: escrowAbi, functionName: "getOrder", args: [BigInt(id)] });
 
   return {
-    config, me, ready, error, isLocal: config?.chainId === LOCAL_CHAIN,
+    // Without the config the mode is unknown, so nothing may offer a demo role or a wallet yet.
+    config, me, ready: ready && config !== null, error, isLocal: config?.chainId === LOCAL_CHAIN,
     login, logout, refreshMe, send, sendOption, faucet, balance, approve, chainOrder,
   };
 }

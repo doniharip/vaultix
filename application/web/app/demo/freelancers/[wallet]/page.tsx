@@ -9,7 +9,7 @@ import { useWallet } from "@/lib/wallet";
 
 export default function FreelancerPage() {
   const { wallet } = useParams<{ wallet: string }>();
-  const { me } = useWallet();
+  const { me, isLocal } = useWallet();
   const { data: freelancer, error } = usePoll(() => api<FreelancerDetail>(`/freelancers/${wallet}`), wallet, 10_000);
   const [contact, setContact] = useState<{ whatsapp: string; other: string } | null>(null);
   const { busy, run, status } = useAction();
@@ -39,7 +39,7 @@ export default function FreelancerPage() {
         ) : me ? (
           <button className="cta" disabled={busy} onClick={() => run(async () => setContact(await api(`/freelancers/${wallet}/contact`)))}>Show contact</button>
         ) : (
-          <p>Sign in to see contact details.</p>
+          <p>{isLocal ? "Pick a role above and choose Enter demo to see contact details." : "Connect a wallet above to see contact details."}</p>
         )}
         {status}
         <p className="muted">Once you agree on a job, the freelancer creates an order for your wallet address. Never send money outside the escrow.</p>
