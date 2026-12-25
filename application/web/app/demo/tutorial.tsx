@@ -12,7 +12,7 @@ const STEPS: { role: string; text: ReactNode }[] = [
   { role: "Demo Client", text: <>Open <Link href="/demo/account">Account</Link> and copy the wallet address.</> },
   { role: "Demo Freelancer A", text: <>Open <Link href="/demo/new">New order</Link>, paste that address, fill in the job and create the order.</> },
   { role: "Demo Client", text: <>Open the order from <Link href="/demo/orders">Orders</Link>, then accept and deposit.</> },
-  { role: "Demo Freelancer A", text: <>Open the order and request an option under Rate protection. You can skip this and step 5.</> },
+  { role: "Demo Freelancer A", text: <>Open the order and request an option under Rate protection.</> },
   { role: "Demo Option Seller", text: <>Open <Link href="/demo/options">Options</Link> and accept the request.</> },
   { role: "Demo Freelancer A", text: <>Open the order and deliver the work.</> },
   { role: "Demo Client", text: <>Open the order and accept the work, or reject it to start a dispute.</> },
