@@ -1,0 +1,12 @@
+{
+  "name": "vaultix",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "setup": "npm --prefix contracts ci && npm --prefix backend ci && npm --prefix web ci && npm run build:contracts",
+    "build:contracts": "node scripts/forge.mjs build && node scripts/gen-abi.mjs",
+    "dev": "node scripts/dev.mjs",
+    "test": "node scripts/forge.mjs test && npm --prefix backend test"
+  }
+}

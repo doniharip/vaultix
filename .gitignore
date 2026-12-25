@@ -155,3 +155,8 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+
+# Vaultix
+application/contracts/out/
+application/contracts/cache/
+application/contracts/broadcast/
