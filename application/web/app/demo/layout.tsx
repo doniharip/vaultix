@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { WalletProvider } from "@/lib/wallet";
 import { Header } from "./header";
+import { Tutorial } from "./tutorial";
 import "./demo.css";
 
 export const metadata: Metadata = {
@@ -15,6 +16,7 @@ export default function DemoLayout({ children }: { children: ReactNode }) {
       <WalletProvider>
         <Header />
         <main>{children}</main>
+        <Tutorial />
       </WalletProvider>
     </div>
   );

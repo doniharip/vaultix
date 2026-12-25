@@ -8,25 +8,12 @@ import { usePoll } from "@/lib/ui";
 import { useWallet } from "@/lib/wallet";
 
 export default function FreelancersPage() {
-  const { config, me, isLocal } = useWallet();
+  const { config } = useWallet();
   const [category, setCategory] = useState("");
   const { data, error } = usePoll(() => api<Freelancer[]>(`/freelancers${category ? `?category=${encodeURIComponent(category)}` : ""}`), category, 10_000);
   return (
     <>
       <h1>Find a <strong>freelancer</strong></h1>
-      {isLocal && !me && (
-        <section>
-          <h2>How to run through a deal</h2>
-          <ol className="guide">
-            <li>Enter as <strong>Demo Client</strong> and copy the wallet address from Account.</li>
-            <li>Enter as <strong>Demo Freelancer A</strong>, open New order, and send an order to that address.</li>
-            <li>Switch to the client to deposit. Back as the freelancer, open the order and lock today&apos;s rate if you like.</li>
-            <li>Enter as <strong>Demo Option Seller</strong> to accept that request under Options.</li>
-            <li>Deliver the work, accept it as the client, then change the market rate under Options and decide whether to swap.</li>
-            <li>To see a dispute, reject the work as the client and decide it as the <strong>Arbiter</strong>.</li>
-          </ol>
-        </section>
-      )}
       <label className="filter">
         Skill
         <select value={category} onChange={(e) => setCategory(e.target.value)}>
