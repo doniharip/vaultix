@@ -33,9 +33,9 @@ const SPOT: Record<Place, [x: string, y: string]> = {
   freelancer: ["12%", "33%"],
   client: ["88%", "33%"],
   vault: ["50%", "33%"],
-  seller: ["14%", "80%"],
+  seller: ["12%", "80%"],
   lock: ["50%", "80%"],
-  fee: ["86%", "80%"],
+  fee: ["88%", "80%"],
 };
 /** Days after the deposit. The contract keeps the last 3 days of an option free for review and swapping. */
 const DEADLINE = 14;
@@ -43,6 +43,8 @@ const EXTENDED = 17;
 const OPTION_END = 20;
 const STEP_MS = 4_600;
 const TRAVEL_MS = 1_050;
+/** Coins that turn a corner need the time of two straight trips. */
+const CORNER_MS = 2 * TRAVEL_MS;
 const ANSWER_MS = 1_000;
 
 const ICONS: Record<Mark, string> = {
@@ -118,6 +120,10 @@ const SCENARIOS: { name: string; steps: Step[] }[] = [
   },
 ];
 
+/** The rupiah has no line of its own to the freelancer, so it follows the lines past the option seller. */
+const corner = (from: Place, to: Place): Place | null => (from === "lock" && to === "freelancer" ? "seller" : null);
+const travelTime = (s: Step) => (s.moves?.some(([from, to]) => corner(from, to)) ? CORNER_MS : TRAVEL_MS);
+
 /** A step first shows the answers, then moves the money, then rests. */
 type Phase = "answer" | "move" | "rest";
 const firstPhase = (s: Step): Phase => (!s.moves ? "rest" : s.says ? "answer" : "move");
@@ -133,6 +139,37 @@ function balances(steps: Step[], step: number, phase: Phase) {
   });
   return total;
 }
+/** What each person earned or paid so far, with every deduction spelled out. Counts money that has arrived. */
+function ledger(steps: Step[], step: number, phase: Phase) {
+  const sum = (from: Place, to: Place, unit: Unit = "usdc") =>
+    steps.slice(0, phase === "rest" ? step + 1 : step).flatMap((s) => s.moves ?? [])
+      .reduce((total, [a, b, amount, u = "usdc"]) => (a === from && b === to && u === unit ? total + amount : total), 0);
+  const fee = sum("vault", "fee");
+  const paid = sum("vault", "freelancer");
+  const deposit = sum("client", "vault");
+  const back = sum("vault", "client");
+  const swapped = sum("lock", "freelancer", "idr");
+  // The premium and a swap both go from the freelancer to the seller. Only a swap also sends rupiah back.
+  const premium = sum("freelancer", "seller") - (swapped ? paid : 0);
+  const market = steps[step]!.rate ?? 16_000;
+
+  const lines: Record<"freelancer" | "client" | "seller" | "fee", string[]> = { freelancer: [], client: [], seller: [], fee: [] };
+  if (paid) lines.freelancer.push(fee ? `${dollars(paid + fee)} − ${fee} fee` : `${dollars(paid)}, no fee`);
+  if (premium) {
+    lines.freelancer.push(`− ${premium} premium`);
+    lines.seller.push(`+ ${premium} premium`);
+  }
+  if (swapped) {
+    lines.freelancer.push(`Swapped to ${millions(swapped)}`);
+    lines.seller.push(`− ${millions(swapped - (paid * market) / 1e6)} on swap`);
+  } else if (paid) lines.freelancer.push(`Net + ${dollars(paid - premium)} USDC`);
+  if (deposit) lines.client.push(`Paid ${dollars(deposit)}`);
+  if (back) lines.client.push(`Got back ${dollars(back)}`);
+  if (fee) lines.fee.push(`5% of ${dollars(paid + fee)}`);
+  return lines;
+}
+const Lines = ({ of }: { of: string[] }) => of.map((line) => <small key={line} className="entry">{line}</small>);
+
 interface Timer {
   label: string;
   note: string;
@@ -210,6 +247,8 @@ export function Simulation() {
   const ended = step === steps.length - 1;
   const { usdc: money, idr } = balances(steps, step, phase);
   const time = clocks(steps, step);
+  const income = ledger(steps, step, phase);
+  const paidOut = income.freelancer.length > 1;
   const market = now.rate ?? 16_000;
   const beat = `${scenario}-${step}`;
   const both = Boolean(now.says?.freelancer && now.says.client);
@@ -236,9 +275,9 @@ export function Simulation() {
 
   useEffect(() => {
     if (phase === "rest") return;
-    const timer = setTimeout(() => setPhase(phase === "answer" ? "move" : "rest"), phase === "answer" ? ANSWER_MS : TRAVEL_MS);
+    const timer = setTimeout(() => setPhase(phase === "answer" ? "move" : "rest"), phase === "answer" ? ANSWER_MS : travelTime(now));
     return () => clearTimeout(timer);
-  }, [phase, scenario, step]);
+  }, [phase, scenario, step, now]);
 
   useEffect(() => {
     if (!playing) return;
@@ -254,9 +293,10 @@ export function Simulation() {
         ))}
       </div>
 
-      <div className="stage" ref={stage} role="img" aria-label={`Freelancer holds ${money.freelancer} USDC and ${millions(idr.freelancer)}, client holds ${money.client} USDC, ${money.vault} USDC is locked in escrow. Option seller holds ${money.seller} USDC and ${millions(idr.seller)}, with ${millions(idr.lock)} locked for the option. Day ${now.day}. ${time.work.label}: ${time.work.note}. ${time.option.label}: ${time.option.note}.`}>
+      <div className="stage" ref={stage} role="img" aria-label={`Freelancer holds ${money.freelancer} USDC and ${millions(idr.freelancer)}, client holds ${money.client} USDC, ${money.vault} USDC is locked in escrow. Option seller holds ${money.seller} USDC and ${millions(idr.seller)}, with ${millions(idr.lock)} locked for the option. Day ${now.day}. ${time.work.label}: ${time.work.note}. ${time.option.label}: ${time.option.note}. Freelancer: ${income.freelancer.join(", ") || "nothing yet"}.`}>
         <div className="wire across" />
         <div className="wire below" />
+        <div className="wire upright" />
         <div className={`node person freelancer${time.working ? " working" : ""}`} style={{ left: SPOT.freelancer[0] }}>
           <Says key={beat} answer={now.says?.freelancer} onChain={Boolean(now.call)} />
           <svg viewBox="0 0 100 100">
@@ -265,15 +305,15 @@ export function Simulation() {
             {time.working && <circle className="orbit" cx="50" cy="50" r="44" pathLength={100} />}
           </svg>
           <div><Amount value={dollars(money.freelancer)} /><br /><small>USDC</small>{idr.freelancer > 0 && <strong className="idr">+ {millions(idr.freelancer)}</strong>}</div>
-          <span className="name">Freelancer{time.funded && (
+          <span className="name">Freelancer{time.funded && !paidOut && (
             <small>{time.working ? <>Working<i className="typing" aria-hidden="true"><i /><i /><i /></i></> : time.delivered ? "Work delivered" : `Stopped at ${now.work}%`}</small>
-          )}</span>
+          )}<Lines of={income.freelancer} /></span>
         </div>
         <div className="node person client" style={{ left: SPOT.client[0] }}>
           <Says key={beat} answer={now.says?.client} late={both} onChain={Boolean(now.call) && !both} />
           <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="49" /></svg>
           <div><Amount value={dollars(money.client)} /><br /><small>USDC</small></div>
-          <span className="name">Client</span>
+          <span className="name">Client<Lines of={income.client} /></span>
         </div>
         <div className={`node vault${money.vault ? " locked" : ""}${now.disputed ? " disputed" : ""}`}>
           <Clock {...time.work} />
@@ -283,19 +323,23 @@ export function Simulation() {
         <div className="node small seller">
           <Says key={beat} answer={now.says?.seller} />
           <div><Amount value={millions(idr.seller)} /><small>+ {dollars(money.seller)} USDC</small></div>
-          <span className="name">Option seller</span>
+          <span className="name">Option seller<Lines of={income.seller} /></span>
         </div>
         <div className={`node small lock${idr.lock > 0.01 ? " locked" : ""}`}><Clock {...time.option} /><Amount value={millions(idr.lock)} /><span className="name">Locked rupiah</span></div>
-        <div className="node small fee"><Amount value={dollars(money.fee)} /><span className="name">Platform fee</span></div>
-        {phase === "move" && now.moves?.map(([from, to, amount, unit]) => (
-          <span
-            key={`${scenario}-${step}-${from}-${to}`}
-            className="coin"
-            style={{ "--x0": SPOT[from][0], "--y0": SPOT[from][1], "--x1": SPOT[to][0], "--y1": SPOT[to][1] } as CSSProperties}
-          >
-            {unit === "idr" ? millions(amount) : `${dollars(amount)} USDC`}
-          </span>
-        ))}
+        <div className="node small fee"><Amount value={dollars(money.fee)} /><span className="name">Platform fee<Lines of={income.fee} /></span></div>
+        {phase === "move" && now.moves?.map(([from, to, amount, unit]) => {
+          const via = corner(from, to);
+          const [x0, y0] = SPOT[from], [x1, y1] = SPOT[to], [xv, yv] = SPOT[via ?? to];
+          return (
+            <span
+              key={`${scenario}-${step}-${from}-${to}`}
+              className={via ? "coin turning" : "coin"}
+              style={{ "--x0": x0, "--y0": y0, "--xv": xv, "--yv": yv, "--x1": x1, "--y1": y1 } as CSSProperties}
+            >
+              {to === "fee" ? `− ${amount} fee` : unit === "idr" ? millions(amount) : `${dollars(amount)} USDC`}
+            </span>
+          );
+        })}
       </div>
 
       <p className="market">Day <strong className="pop" key={`${scenario}-${now.day}`}>{now.day}</strong> · Market rate <strong className="pop" key={`${scenario}-${market}`}>Rp{market.toLocaleString("en-US")}</strong> per USDC</p>
