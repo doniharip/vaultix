@@ -79,7 +79,7 @@ contract VaultixEscrow is Ownable2Step, Pausable, ReentrancyGuard {
 
     mapping(uint256 id => Order) private _orders;
     mapping(uint256 id => Settlement) private _settlements;
-    /// @dev Dipisah per penfreelancer supaya hash tidak bisa "dicuri" lebih dulu oleh wallet lain.
+    /// @dev Dipisah per freelancer supaya hash tidak bisa "dicuri" lebih dulu oleh wallet lain.
     mapping(address freelancer => mapping(bytes32 termsHash => bool)) public termsUsed;
 
     event OrderCreated(
@@ -171,7 +171,7 @@ contract VaultixEscrow is Ownable2Step, Pausable, ReentrancyGuard {
         emit OrderCreated(id, msg.sender, client, price, duration, fundBy, o.feeBps, termsHash);
     }
 
-    /// @notice Penfreelancer membatalkan penawaran yang belum didanai, termasuk yang sudah kedaluwarsa.
+    /// @notice Freelancer membatalkan penawaran yang belum didanai, termasuk yang sudah kedaluwarsa.
     function cancelOrder(uint256 id) external {
         Order storage o = _orders[id];
         _requireStatus(o, Status.Created);
@@ -218,7 +218,7 @@ contract VaultixEscrow is Ownable2Step, Pausable, ReentrancyGuard {
         emit DeadlineExtended(id, newDeadline);
     }
 
-    /// @notice Penfreelancer menandai pekerjaan selesai, paling lambat saat tenggat.
+    /// @notice Freelancer menandai pekerjaan selesai, paling lambat saat tenggat.
     function submitWork(uint256 id, bytes32 proofHash) external {
         Order storage o = _orders[id];
         _requireStatus(o, Status.Active);
@@ -230,7 +230,7 @@ contract VaultixEscrow is Ownable2Step, Pausable, ReentrancyGuard {
         emit WorkSubmitted(id, proofHash, o.reviewDeadline);
     }
 
-    /// @notice Klien menerima hasil, memberi bintang, dan mencairkan dana ke penfreelancer.
+    /// @notice Klien menerima hasil, memberi bintang, dan mencairkan dana ke freelancer.
     function confirmCompletion(uint256 id, uint8 stars) external nonReentrant {
         Order storage o = _orders[id];
         if (o.status != Status.Active && o.status != Status.Submitted) revert InvalidStatus(o.status);
@@ -240,7 +240,7 @@ contract VaultixEscrow is Ownable2Step, Pausable, ReentrancyGuard {
         _close(id, o, Status.Completed, o.price, true);
     }
 
-    /// @notice Mencairkan dana ke penfreelancer jika klien diam selama masa pemeriksaan.
+    /// @notice Mencairkan dana ke freelancer jika klien diam selama masa pemeriksaan.
     function claimAfterReview(uint256 id) external nonReentrant {
         Order storage o = _orders[id];
         _requireStatus(o, Status.Submitted);
