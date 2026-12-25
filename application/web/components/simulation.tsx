@@ -133,7 +133,7 @@ function balances(steps: Step[], step: number, phase: Phase) {
   });
   return total;
 }
-interface Clock {
+interface Timer {
   label: string;
   note: string;
   /** Length of the bar in days, and how much of it has passed. */
@@ -154,16 +154,16 @@ function clocks(steps: Step[], step: number) {
   const funded = dayOf("fundOrder") !== undefined;
   const working = funded && delivered === undefined && day <= end;
 
-  const work: Clock = { label: "Work deadline", end, passed: Math.min(delivered ?? day, end), state: "stopped", note: "Deadline missed" };
+  const work: Timer = { label: "Work deadline", end, passed: Math.min(delivered ?? day, end), state: "stopped", note: "Deadline missed" };
   if (!funded) Object.assign(work, { state: "waiting", note: "Starts at the deposit" });
   else if (working) Object.assign(work, { state: "running", note: left(end - day) });
   else if (delivered !== undefined) work.note = `Delivered on day ${delivered}`;
 
-  const option: Clock = { label: "Rate option", end: OPTION_END, passed: used ?? released ?? day, state: "running", note: left(OPTION_END - day) };
+  const option: Timer = { label: "Rate option", end: OPTION_END, passed: used ?? released ?? day, state: "running", note: left(OPTION_END - day) };
   if (dayOf("acceptOption") === undefined) Object.assign(option, { state: "waiting", note: "Not bought yet" });
   else if (used !== undefined) Object.assign(option, { state: "stopped", note: `Used on day ${used}` });
   else if (released !== undefined) Object.assign(option, { state: "stopped", note: `Ended on day ${released}` });
-  return { funded, working, delivered: delivered !== undefined, bars: [work, option] };
+  return { funded, working, delivered: delivered !== undefined, work, option };
 }
 const dollars = (n: number) => n.toLocaleString("en-US");
 /** Sums of decimals such as 15.2 - 5.6 need rounding before they are shown. */
@@ -180,6 +180,17 @@ function Says({ answer, late, onChain }: { answer?: Answer; late?: boolean; onCh
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICONS[mark]} pathLength={1} /></svg>
         {label}
       </span>
+    </span>
+  );
+}
+
+/** Sits above the box it belongs to: the deadline over the escrow, the term over the locked rupiah. */
+function Clock({ label, note, end, passed, state }: Timer) {
+  return (
+    <span className={`clock ${state}`}>
+      <span>{label}</span>
+      <strong>{note}</strong>
+      <span className="term"><i style={{ width: `${state === "waiting" ? 0 : (passed / end) * 100}%` }} /></span>
     </span>
   );
 }
@@ -243,7 +254,7 @@ export function Simulation() {
         ))}
       </div>
 
-      <div className="stage" ref={stage} role="img" aria-label={`Freelancer holds ${money.freelancer} USDC and ${millions(idr.freelancer)}, client holds ${money.client} USDC, ${money.vault} USDC is locked in escrow. Option seller holds ${money.seller} USDC and ${millions(idr.seller)}, with ${millions(idr.lock)} locked for the option.`}>
+      <div className="stage" ref={stage} role="img" aria-label={`Freelancer holds ${money.freelancer} USDC and ${millions(idr.freelancer)}, client holds ${money.client} USDC, ${money.vault} USDC is locked in escrow. Option seller holds ${money.seller} USDC and ${millions(idr.seller)}, with ${millions(idr.lock)} locked for the option. Day ${now.day}. ${time.work.label}: ${time.work.note}. ${time.option.label}: ${time.option.note}.`}>
         <div className="wire across" />
         <div className="wire below" />
         <div className={`node person freelancer${time.working ? " working" : ""}`} style={{ left: SPOT.freelancer[0] }}>
@@ -265,6 +276,7 @@ export function Simulation() {
           <span className="name">Client</span>
         </div>
         <div className={`node vault${money.vault ? " locked" : ""}${now.disputed ? " disputed" : ""}`}>
+          <Clock {...time.work} />
           <Says key={beat} answer={now.says?.vault} />
           <div><Amount value={dollars(money.vault)} /><br /><small>{money.vault ? "USDC locked" : "USDC"}</small></div>
         </div>
@@ -273,7 +285,7 @@ export function Simulation() {
           <div><Amount value={millions(idr.seller)} /><small>+ {dollars(money.seller)} USDC</small></div>
           <span className="name">Option seller</span>
         </div>
-        <div className={`node small lock${idr.lock > 0.01 ? " locked" : ""}`}><Amount value={millions(idr.lock)} /><span className="name">Locked rupiah</span></div>
+        <div className={`node small lock${idr.lock > 0.01 ? " locked" : ""}`}><Clock {...time.option} /><Amount value={millions(idr.lock)} /><span className="name">Locked rupiah</span></div>
         <div className="node small fee"><Amount value={dollars(money.fee)} /><span className="name">Platform fee</span></div>
         {phase === "move" && now.moves?.map(([from, to, amount, unit]) => (
           <span
@@ -286,19 +298,7 @@ export function Simulation() {
         ))}
       </div>
 
-      <p className="market">Market rate <strong className="pop" key={`${scenario}-${market}`}>Rp{market.toLocaleString("en-US")}</strong> per USDC</p>
-      <div className="clocks">
-        <p className="day">Day <strong className="pop" key={`${scenario}-${now.day}`}>{now.day}</strong></p>
-        {time.bars.map(({ label, note, end, passed, state }) => (
-          <div className={`clock ${state}`} key={label}>
-            <span>{label}</span>
-            <div className="track">
-              <div className="term" style={{ width: `${(end / OPTION_END) * 100}%` }}><i style={{ width: `${state === "waiting" ? 0 : (passed / end) * 100}%` }} /></div>
-            </div>
-            <strong>{note}</strong>
-          </div>
-        ))}
-      </div>
+      <p className="market">Day <strong className="pop" key={`${scenario}-${now.day}`}>{now.day}</strong> · Market rate <strong className="pop" key={`${scenario}-${market}`}>Rp{market.toLocaleString("en-US")}</strong> per USDC</p>
       <ol className="steps" aria-label="Steps" style={{ gridTemplateColumns: `repeat(${steps.length}, 1fr)` }}>
         {steps.map((s, i) => (
           <li key={s.title} className={i < step ? "past" : i === step ? (playing ? "now playing" : "now") : ""}>
