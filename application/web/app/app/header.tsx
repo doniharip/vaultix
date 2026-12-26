@@ -7,9 +7,10 @@ import { Logo } from "@/components/logo";
 import { short } from "@/lib/format";
 import { useAction } from "@/lib/ui";
 import { DEMO_WALLETS, useWallet } from "@/lib/wallet";
+import { NetworkSwitch, WrongNetwork } from "./network";
 
 export function Header() {
-  const { me, ready, error, isLocal, login, logout } = useWallet();
+  const { me, ready, error, isLocal, hasWallet, login, logout } = useWallet();
   const { busy, run, status } = useAction();
   const [demo, setDemo] = useState(DEMO_WALLETS[0]!.index);
   const path = usePathname();
@@ -36,6 +37,7 @@ export function Header() {
         </nav>
       </header>
       <div className="wallet">
+        <NetworkSwitch />
         {me ? (
           <>
             <p>Signed in as <strong>{me.name || short(me.wallet)}</strong></p>
@@ -45,7 +47,7 @@ export function Header() {
           <p>{error ? "Not connected." : "Loading…"}</p>
         ) : (
           <>
-            <p>{isLocal ? "Pick a role to try. No wallet needed." : "Connect a wallet to start."}</p>
+            <p>{isLocal ? "Pick a role to try. No wallet needed." : hasWallet ? "Connect your wallet to start." : "You need a wallet such as MetaMask."}</p>
             {isLocal && (
               <>
                 <select aria-label="Demo wallet" value={demo} onChange={(e) => setDemo(Number(e.target.value))}>
@@ -54,11 +56,14 @@ export function Header() {
                 <button className="cta solid" onClick={() => run(() => login(demo))} disabled={busy}>Enter demo</button>
               </>
             )}
-            <button className="cta" onClick={() => run(() => login())} disabled={busy}>Connect wallet</button>
+            {hasWallet || isLocal
+              ? <button className={isLocal ? "cta" : "cta solid"} onClick={() => run(() => login())} disabled={busy}>Connect wallet</button>
+              : <a className="cta solid" href="https://metamask.io/download" target="_blank" rel="noreferrer">Get MetaMask</a>}
           </>
         )}
       </div>
       {error && <p className="bad">The backend cannot be reached: {error}</p>}
+      <WrongNetwork />
       {status}
     </>
   );

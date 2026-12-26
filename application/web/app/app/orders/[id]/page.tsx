@@ -5,8 +5,9 @@ import { useEffect, useState } from "react";
 import { keccak256, stringToHex, zeroHash, type Hex } from "viem";
 import { api, type AppConfig, type Evidence, type OrderDetail } from "@/lib/api";
 import { parseUsdc, span, STATUS_TEXT, stars, time, usdc } from "@/lib/format";
-import { onSubmit, RequireLogin, useAction, usePoll } from "@/lib/ui";
+import { ChainLink, onSubmit, RequireLogin, useAction, usePoll } from "@/lib/ui";
 import { useWallet } from "@/lib/wallet";
+import { History } from "./history";
 import { OptionPanel } from "./option";
 
 const HOUR = 3_600;
@@ -64,6 +65,7 @@ function OrderView({ id }: { id: string }) {
         <div>
           <OptionPanel o={o} now={now} refresh={refresh} />
           <Terms o={o} />
+          <History o={o} />
           {evidence.length > 0 && (
             <section>
               <h2>Files and evidence</h2>
@@ -130,8 +132,8 @@ function Terms({ o }: { o: OrderDetail }) {
     <section>
       <h2>Agreement</h2>
       <dl>
-        <dt>Freelancer</dt><dd>{o.freelancerName} <span className="muted">{o.freelancer}</span></dd>
-        <dt>Client</dt><dd>{o.clientName} <span className="muted">{o.client}</span></dd>
+        <dt>Freelancer</dt><dd>{o.freelancerName} <ChainLink kind="address" value={o.freelancer} /></dd>
+        <dt>Client</dt><dd>{o.clientName} <ChainLink kind="address" value={o.client} /></dd>
         <dt>Type of work</dt><dd>{a.category}</dd>
         <dt>Deliverable</dt><dd>{a.deliverable}</dd>
         {a.notes && <><dt>Notes</dt><dd>{a.notes}</dd></>}
@@ -160,11 +162,10 @@ function Actions({ o, evidence, now, refresh }: { o: OrderDetail; evidence: Evid
   const arbiterEnds = arbiterOpens + 7 * DAY;
   const ended = ["Completed", "Refunded", "Settled", "Resolved"].includes(o.status);
 
-  /** Send the transaction, then give the backend time to index it. */
+  /** A transaction only returns once the backend knows it, so the refreshed order is up to date. */
   const act = (task: () => Promise<unknown>, done: string) =>
     run(async () => {
       await task();
-      await new Promise((resolve) => setTimeout(resolve, 2_500));
       await refresh();
       return done;
     });

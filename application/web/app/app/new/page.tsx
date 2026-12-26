@@ -18,6 +18,7 @@ function Create() {
   const { busy, run, status } = useAction();
   const [price, setPrice] = useState("1000");
   const net = Number(price) * (1 - wallet.config!.feeBps / 10_000);
+  const market = wallet.config!.rate;
 
   const submit = (form: FormData) =>
     run(async () => {
@@ -44,13 +45,13 @@ function Create() {
       <h1>Create an <strong>order</strong></h1>
       <p className="lead">Enter what you agreed with the client. You deposit nothing. Work starts once the client has paid into escrow.</p>
       <form className="wide" onSubmit={onSubmit(submit)}>
-        <label className="full">Client wallet<input name="client" required pattern="\s*0x[0-9a-fA-F]{40}\s*" placeholder="0x…" autoComplete="off" /></label>
+        <label className="full">Client wallet<input name="client" required pattern="\s*0x[0-9a-fA-F]{40}\s*" placeholder="0x…" autoComplete="off" /><span className="muted">The client sends you this in your private chat. They need a Vaultix profile first.</span></label>
         <label>Type of work<select name="category" required>{wallet.config!.categories.map((g) => <option key={g}>{g}</option>)}</select></label>
         <label>What you will deliver<input name="deliverable" required minLength={3} maxLength={200} placeholder="Example: Logo in SVG and PNG" /></label>
         <label>
           Price (USDC)
           <input value={price} onChange={(e) => setPrice(e.target.value)} inputMode="decimal" required />
-          <span className="muted">{net > 0 && `You receive ${net.toLocaleString("en-US", { maximumFractionDigits: 2 })} USDC after the fee, about ${rate(Math.round(net * wallet.config!.rate))} at today's rate.`}</span>
+          <span className="muted">{net > 0 && `You receive ${net.toLocaleString("en-US", { maximumFractionDigits: 2 })} USDC after the fee${market ? `, about ${rate(Math.round(net * market))} at today's rate` : ""}.`}</span>
         </label>
         <label>
           Time to finish (days)

@@ -6,14 +6,16 @@ import { api, type Freelancer } from "@/lib/api";
 import { usdc } from "@/lib/format";
 import { usePoll } from "@/lib/ui";
 import { useWallet } from "@/lib/wallet";
+import { Start } from "./start";
 
 export default function FreelancersPage() {
-  const { config } = useWallet();
+  const { config, me } = useWallet();
   const [category, setCategory] = useState("");
   const { data, error } = usePoll(() => api<Freelancer[]>(`/freelancers${category ? `?category=${encodeURIComponent(category)}` : ""}`), category, 10_000);
   return (
     <>
       <h1>Find a <strong>freelancer</strong></h1>
+      <Start />
       <label className="filter">
         Skill
         <select value={category} onChange={(e) => setCategory(e.target.value)}>
@@ -22,7 +24,12 @@ export default function FreelancersPage() {
         </select>
       </label>
       {error && <p className="bad">{error}</p>}
-      {data?.length === 0 && <p>No freelancers with this skill yet.</p>}
+      {data?.length === 0 && (
+        <p className="empty">
+          {category ? "No freelancers with this skill yet." : "No freelancers yet."}{" "}
+          {!me?.isFreelancer && <>Are you one? {me ? <Link href="/app/account">Turn on the freelancer role</Link> : "Connect your wallet and turn on the freelancer role"} to be listed here.</>}
+        </p>
+      )}
       <div className="list">
         {data?.map((freelancer) => (
           <article className="item" key={freelancer.wallet}>

@@ -24,7 +24,6 @@ function Options() {
   const act = (task: () => Promise<unknown>, done: string) =>
     run(async () => {
       await task();
-      await new Promise((resolve) => setTimeout(resolve, 2_500));
       await Promise.all([open.refresh(), mine.refresh()]);
       return done;
     });

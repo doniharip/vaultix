@@ -27,7 +27,6 @@ export function OptionPanel({ o, now, refresh }: { o: OrderDetail; now: number; 
   const act = (task: () => Promise<unknown>, done: string) =>
     run(async () => {
       await task();
-      await new Promise((resolve) => setTimeout(resolve, 2_500));
       await refresh();
       return done;
     });
@@ -37,7 +36,7 @@ export function OptionPanel({ o, now, refresh }: { o: OrderDetail; now: number; 
       {status}
       <fieldset disabled={busy}>
         {o.option
-          ? <Details o={o} option={o.option} market={market.data?.rate} now={now} isFreelancer={isFreelancer} act={act} />
+          ? <Details o={o} option={o.option} market={market.data?.rate ?? undefined} now={now} isFreelancer={isFreelancer} act={act} />
           : market.data && <Request o={o} market={market.data.rate} now={now} act={act} />}
       </fieldset>
     </section>
@@ -46,11 +45,11 @@ export function OptionPanel({ o, now, refresh }: { o: OrderDetail; now: number; 
 
 type Act = (task: () => Promise<unknown>, done: string) => Promise<void>;
 
-function Request({ o, market, now, act }: { o: OrderDetail; market: number; now: number; act: Act }) {
+function Request({ o, market, now, act }: { o: OrderDetail; market: number | null; now: number; act: Act }) {
   const { approve, sendOption } = useWallet();
   const net = BigInt(o.price) - (BigInt(o.price) * BigInt(o.feeBps)) / 10_000n;
   const maxDays = Math.floor((now + 120 * DAY - o.deadline) / DAY);
-  const [strike, setStrike] = useState(String(market));
+  const [strike, setStrike] = useState(market ? String(market) : "");
   const [choice, setChoice] = useState("safe");
   const [custom, setCustom] = useState("7");
   const days = choice === "min" ? MIN_DAYS : choice === "safe" ? 14 : Number(custom);

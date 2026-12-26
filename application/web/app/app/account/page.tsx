@@ -2,16 +2,18 @@
 
 import Link from "next/link";
 import { api, type Me, type Notification } from "@/lib/api";
+import { formatEther } from "viem";
 import { rupiah, usdc } from "@/lib/format";
-import { onSubmit, RequireLogin, useAction, usePoll } from "@/lib/ui";
+import { ChainLink, Copy, onSubmit, RequireLogin, useAction, usePoll } from "@/lib/ui";
 import { useWallet } from "@/lib/wallet";
+import { FAUCETS } from "../start";
 
 export default function AccountPage() {
   return <RequireLogin><Account /></RequireLogin>;
 }
 
 function Account() {
-  const { me, config, balance, faucet, refreshMe } = useWallet();
+  const { me, config, balance, faucet, refreshMe, explorer, network } = useWallet();
   const wallet = usePoll(balance, me!.wallet);
   const inbox = usePoll(() => api<Notification[]>("/notifications"), me!.wallet);
   const token = useAction();
@@ -43,11 +45,14 @@ function Account() {
       <section>
         <h2>Wallet</h2>
         <dl>
-          <dt>Address</dt><dd>{me!.wallet}</dd>
+          <dt>Address</dt><dd>{me!.wallet}{explorer && <> <ChainLink kind="address" value={me!.wallet} /></>}</dd>
+          <dt>ETH for gas</dt><dd>{wallet.data === null ? "…" : Number(formatEther(wallet.data.eth)).toLocaleString("en-US", { maximumFractionDigits: 5 })}</dd>
           <dt>USDC</dt><dd>{wallet.data === null ? "…" : usdc(wallet.data.usdc)}</dd>
           <dt>Rupiah</dt><dd>{wallet.data === null ? "…" : rupiah(wallet.data.rupiah)}</dd>
         </dl>
+        {wallet.data?.eth === 0n && explorer && <p className="warn">You need a little ETH before anything else. Get it for free from a <a href={FAUCETS} target="_blank" rel="noreferrer">{network} faucet</a>.</p>}
         <div className="buttons">
+          <Copy value={me!.wallet} label="Copy my address" />
           <button className="cta" disabled={token.busy} onClick={() => token.run(async () => { await faucet("token"); await wallet.refresh(); return "10,000 MockUSDC received."; })}>
             Get 10,000 MockUSDC
           </button>
@@ -72,6 +77,7 @@ function Account() {
       </section>
       <section>
         <h2>Profile</h2>
+        <p className="muted">Clients only need a name and a contact. Turn on a role below if you want to work as a freelancer or sell options.</p>
         <form className="wide" key={me!.wallet} onSubmit={onSubmit(save)}>
           <label>Name<input name="name" required minLength={2} maxLength={50} defaultValue={me!.name} /></label>
           <label>WhatsApp, with country code and no +<input name="whatsapp" inputMode="numeric" placeholder="1555…" defaultValue={me!.contact.whatsapp} /></label>
@@ -90,7 +96,7 @@ function Account() {
             );
           })}
           <div className="full">
-            <p className="muted">Only signed-in users can see your contact details. In this demo, changes are lost when the backend stops.</p>
+            <p className="muted">Only signed-in users can see your contact details. For now, changes are lost when the backend restarts.</p>
             <button className="cta solid" disabled={profile.busy}>Save profile</button>
             {profile.status}
           </div>
