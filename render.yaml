@@ -1,0 +1,26 @@
+# Backend Vaultix di Render. Panduannya ada di HOSTING.md.
+services:
+  - type: web
+    name: vaultix-backend
+    runtime: node
+    plan: free
+    region: singapore
+    branch: main
+    rootDir: application/backend
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /status
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: HOST
+        value: 0.0.0.0
+      - key: CHAIN_ID
+        value: "84532"
+      # Diisi sendiri di dashboard Render, tidak pernah di GitHub.
+      - key: DATABASE_URL
+        sync: false
+      - key: WEB_ORIGIN
+        sync: false
+      - key: KEEPER_PRIVATE_KEY
+        sync: false

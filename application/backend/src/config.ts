@@ -1,5 +1,5 @@
 import { fileURLToPath } from "node:url";
-import { getAddress, toHex, type Address, type Hex } from "viem";
+import { getAddress, isHex, toHex, type Address, type Hex } from "viem";
 import { mnemonicToAccount } from "viem/accounts";
 
 /** Mnemonic bawaan Anvil yang diketahui umum. Jangan pernah dipakai di luar blockchain lokal. */
@@ -40,6 +40,15 @@ function address(name: string, known?: string): Address {
 const localKeeperKey = () =>
   toHex(mnemonicToAccount(ANVIL_MNEMONIC, { addressIndex: 9 }).getHdKey().privateKey!);
 
+/** MetaMask menyalin private key tanpa "0x". Isinya tidak pernah ikut ditulis di pesan error. */
+function keeperKey(): Hex | undefined {
+  const value = env.KEEPER_PRIVATE_KEY?.trim();
+  if (!value) return local ? localKeeperKey() : undefined;
+  const key = value.startsWith("0x") ? value : `0x${value}`;
+  if (!isHex(key) || key.length !== 66) throw new Error("KEEPER_PRIVATE_KEY is not a valid private key");
+  return key;
+}
+
 // Di hosting, folder data bisa hilang setiap deploy. Jadi di luar blockchain lokal tempat penyimpanannya harus dipilih dengan sengaja.
 if (!local && !env.DATABASE_URL && !env.DATA_DIR) throw new Error(`DATABASE_URL is required for chain ${chainId}`);
 
@@ -54,7 +63,9 @@ export const config = {
   confirmations: BigInt(env.CONFIRMATIONS || (local ? 0 : 3)),
   webOrigin: env.WEB_ORIGIN || "http://localhost:3000",
   port: Number(env.PORT || 4000),
-  keeperKey: (env.KEEPER_PRIVATE_KEY || (local ? localKeeperKey() : undefined)) as Hex | undefined,
+  /** Di komputer sendiri backend tidak terbuka ke jaringan. Hosting mengisi 0.0.0.0. */
+  host: env.HOST || "127.0.0.1",
+  keeperKey: keeperKey(),
   /** Tanpa URL, database lokal disimpan di folder data bersama isi blockchain lokal. */
   databaseUrl: env.DATABASE_URL || undefined,
   dataDir: env.DATA_DIR || fileURLToPath(new URL("../../.data/", import.meta.url)),

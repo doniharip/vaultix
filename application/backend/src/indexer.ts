@@ -4,7 +4,7 @@ import type { Store } from "./store.ts";
 import type { ChainEvent, Option, Order } from "./types.ts";
 
 /** Jumlah blok per permintaan. Tiap RPC punya batas sendiri, jadi angkanya mengecil setiap kali permintaan ditolak. */
-const MAX_CHUNK = 2_000n;
+const MAX_CHUNK = 10_000n;
 const MIN_CHUNK = 100n;
 
 const CLOSED_TEXT: Partial<Record<Order["status"], string>> = {
