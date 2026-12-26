@@ -6,7 +6,7 @@ import { Logo } from "@/components/logo";
 import { rate, short } from "@/lib/format";
 import { useAction } from "@/lib/ui";
 import { useWallet } from "@/lib/wallet";
-import { NetworkSwitch, WrongNetwork } from "./network";
+import { NetworkSwitch, WakingUp, WrongNetwork } from "./network";
 
 export function Header() {
   const { config, me, ready, error, hasWallet, login, logout } = useWallet();
@@ -54,6 +54,7 @@ export function Header() {
         )}
       </div>
       {error && <p className="bad">The backend cannot be reached: {error}</p>}
+      <WakingUp />
       <WrongNetwork />
       {status}
     </>
