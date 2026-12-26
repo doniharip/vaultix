@@ -1,9 +1,6 @@
-import type { Config } from "./config.ts";
-import type { Store } from "./store.ts";
-import type { User } from "./types.ts";
-import { createAgreement, type Terms } from "./agreement.ts";
-
-export const CATEGORIES = ["Design", "Web development", "Writing", "Video editing", "Marketing"];
+// Pengguna contoh untuk test saja. Aplikasinya tidak pernah memuat ini.
+import type { Store } from "../src/store.ts";
+import type { User } from "../src/types.ts";
 
 /** Wallet bawaan Anvil. Private key-nya diketahui umum, jadi hanya untuk blockchain lokal. */
 export const DEMO = {
@@ -77,56 +74,6 @@ const users: User[] = [
   },
 ];
 
-const usdc = (n: number) => BigInt(n) * 1_000_000n;
-const DAY = 86_400;
-
-/** `outcome` dijalankan ke blockchain lokal oleh scripts/dev-chain.ts. */
-export const SEED_ORDERS: (Omit<Terms, "notes"> & {
-  outcome: { stars: number; refund?: boolean; option?: { strike: bigint; premium: bigint } };
-  review: string;
-})[] = [
-  {
-    freelancer: DEMO.freelancerA,
-    client: DEMO.client,
-    category: "Design",
-    deliverable: "Logo and brand guide for a coffee shop",
-    price: usdc(400),
-    duration: 2 * DAY,
-    outcome: { stars: 5, option: { strike: 16_000n, premium: usdc(8) } },
-    review: "Sample review: clear process and a great result.",
-  },
-  {
-    freelancer: DEMO.freelancerA,
-    client: DEMO.client,
-    category: "Web development",
-    deliverable: "Landing page with a contact form",
-    price: usdc(800),
-    duration: 3 * DAY,
-    outcome: { stars: 4 },
-    review: "Sample review: good work, delivered close to the deadline.",
-  },
-  {
-    freelancer: DEMO.freelancerB,
-    client: DEMO.client,
-    category: "Video editing",
-    deliverable: "Three 30-second product clips",
-    price: usdc(300),
-    duration: DAY,
-    outcome: { stars: 2, refund: true },
-    review: "Sample review: nothing was delivered, but the refund arrived right away.",
-  },
-];
-
-export function seedAgreements(config: Pick<Config, "chainId" | "escrow">) {
-  return SEED_ORDERS.map((order, i) =>
-    createAgreement({ ...order, notes: "Sample data" }, config, { id: `seed-${i + 1}`, salt: `demo-seed-${i + 1}` }),
-  );
-}
-
-export async function seed(store: Store, config: Pick<Config, "chainId" | "escrow">) {
+export async function seed(store: Store) {
   for (const user of users) await store.saveUser(structuredClone(user));
-  for (const [i, agreement] of seedAgreements(config).entries()) {
-    await store.addAgreement(agreement);
-    await store.addReview(agreement.id, SEED_ORDERS[i]!.review);
-  }
 }

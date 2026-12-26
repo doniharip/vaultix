@@ -1,4 +1,4 @@
-// Menyalakan demo lokal: blockchain Anvil, backend, lalu website. Tekan Ctrl+C untuk mematikan semuanya.
+// Menyalakan Vaultix di komputer sendiri: blockchain Anvil, backend, lalu website. Tekan Ctrl+C untuk mematikan semuanya.
 import { spawn, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 

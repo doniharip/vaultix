@@ -3,7 +3,7 @@ import { createServer } from "node:http";
 import { after, before, test } from "node:test";
 import { account } from "../scripts/local.ts";
 import { fetchRate } from "../src/rate.ts";
-import { DEMO } from "../src/seed.ts";
+import { DEMO } from "./seed.ts";
 import { ARBITER, CLIENT, FREELANCER, FREELANCER_B, STRANGER, setup } from "./helpers.ts";
 
 let t: Awaited<ReturnType<typeof setup>>;
@@ -154,12 +154,11 @@ test("profil divalidasi", async () => {
   assert.equal(await patch({ portfolio: "https://contoh.test/karya" }), 200);
 });
 
-test("kurs demo hanya angka tampilan dan perlu login", async () => {
-  assert.equal((await t.api.call(null, "GET", "/config")).json().rate, 16_000);
-  assert.equal((await t.api.call(null, "POST", "/rate", { rate: 15_000 })).statusCode, 401);
-  assert.equal((await t.api.call(CLIENT, "POST", "/rate", { rate: 1 })).statusCode, 400);
-  assert.equal((await t.api.call(CLIENT, "POST", "/rate", { rate: 15_000 })).statusCode, 200);
-  assert.equal((await t.api.call(null, "GET", "/rate")).json().rate, 15_000);
+test("kurs tampil setelah diketahui dan tidak bisa diubah pengguna", async () => {
+  assert.equal((await t.api.call(null, "GET", "/rate")).json().rate, null);
+  await t.api.store.setRate(18_429);
+  assert.equal((await t.api.call(null, "GET", "/config")).json().rate, 18_429);
+  assert.equal((await t.api.call(CLIENT, "POST", "/rate", { rate: 15_000 })).statusCode, 404);
 });
 
 test("status menunjukkan blok yang sudah disalin", async () => {

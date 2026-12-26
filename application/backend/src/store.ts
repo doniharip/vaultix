@@ -52,7 +52,7 @@ export interface Store {
   readNotification(wallet: Address, id: string): Promise<boolean>;
 }
 
-/** Penyimpanan demo. Semua isinya hilang saat proses berhenti. */
+/** Penyimpanan di memori. Semua isinya hilang saat proses berhenti. */
 export class MemoryStore implements Store {
   private users = new Map<Address, User>();
   private nonces = new Map<string, number>();
@@ -61,16 +61,12 @@ export class MemoryStore implements Store {
   private orders = new Map<number, Order>();
   private options = new Map<number, Option>();
   private events = new Map<string, ChainEvent>();
-  private rate: number | null;
+  private rate: number | null = null;
   private nextBlock: bigint | undefined;
   private evidence = new Map<string, Evidence>();
   private reasons = new Map<string, string>();
   private reviews = new Map<string, string>();
   private notifications = new Map<string, Notification>();
-
-  constructor(rate: number | null = 16_000) {
-    this.rate = rate;
-  }
 
   async getUser(wallet: Address) {
     return this.users.get(wallet);

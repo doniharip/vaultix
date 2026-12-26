@@ -17,7 +17,6 @@ import {
 import { mnemonicToAccount } from "viem/accounts";
 import { defineAppChain } from "../src/chain.ts";
 import { ANVIL_MNEMONIC } from "../src/config.ts";
-import { DEMO } from "../src/seed.ts";
 import { escrowAbi, idrAbi, usdcAbi } from "../src/abi.ts";
 
 export const account = (index: number) => mnemonicToAccount(ANVIL_MNEMONIC, { addressIndex: index });
@@ -57,7 +56,8 @@ export function connect(rpcUrl: string) {
     return receipt;
   }
 
-  async function deploy(negotiationWindow = 48 * 3_600) {
+  async function deploy(negotiationWindow = 48 * 3_600, arbiter = account(1).address) {
+    const [admin, treasury] = [account(0).address, account(2).address];
     const owner = wallet(0);
     const create = async (name: string, args: unknown[]) => {
       const { abi, bytecode } = artifact(name);
@@ -66,8 +66,8 @@ export function connect(rpcUrl: string) {
     };
     const token = await create("MockUSDC", []);
     const rupiah = await create("MockIDR", []);
-    const escrow = await create("VaultixEscrow", [token, DEMO.owner, DEMO.arbiter, DEMO.treasury, 500, BigInt(negotiationWindow)]);
-    const options = await create("VaultixOptions", [escrow, rupiah, DEMO.owner]);
+    const escrow = await create("VaultixEscrow", [token, admin, arbiter, treasury, 500, BigInt(negotiationWindow)]);
+    const options = await create("VaultixOptions", [escrow, rupiah, admin]);
     await send(0, escrow, "setOptions", [options]);
     return { token, rupiah, escrow, options };
   }

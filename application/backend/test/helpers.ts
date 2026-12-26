@@ -6,7 +6,7 @@ import { Chain } from "../src/chain.ts";
 import { config as base, type Config } from "../src/config.ts";
 import { Indexer } from "../src/indexer.ts";
 import { Keeper } from "../src/keeper.ts";
-import { seed } from "../src/seed.ts";
+import { seed } from "./seed.ts";
 import { MemoryStore } from "../src/store.ts";
 import { account, startAnvil } from "../scripts/local.ts";
 
@@ -27,7 +27,7 @@ export async function setup(port: number, negotiationWindow?: number) {
 
   async function node() {
     const store = new MemoryStore();
-    await seed(store, config);
+    await seed(store);
     const chain = new Chain(config);
     const app = await buildApp(config, store, chain);
     const indexer = new Indexer(chain, store, config);

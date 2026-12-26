@@ -7,7 +7,7 @@ import { generateSiweNonce, parseSiweMessage } from "viem/siwe";
 import { createAgreement, matches } from "./agreement.ts";
 import type { Chain } from "./chain.ts";
 import type { Config } from "./config.ts";
-import { CATEGORIES } from "./seed.ts";
+import { CATEGORIES } from "./categories.ts";
 import type { Store } from "./store.ts";
 import type { Agreement, Evidence, Option, Order, User } from "./types.ts";
 
@@ -185,7 +185,6 @@ export async function buildApp(config: Config, store: Store, chain: Chain, logge
     rupiah: config.rupiah,
     options: config.options,
     rate: await store.getRate(),
-    demo: config.demoSeed,
   }));
 
   /** Blok terakhir yang sudah disalin. Website menunggu ini setelah transaksi, supaya tampilannya sudah terbaru. */
@@ -494,18 +493,8 @@ export async function buildApp(config: Config, store: Store, chain: Chain, logge
       .reverse();
   });
 
-  // Kurs hanya untuk tampilan. Di demo siapa pun bisa mengubahnya untuk mencoba kurs naik dan turun.
+  // Kurs hanya untuk tampilan.
   app.get("/rate", async () => ({ rate: await store.getRate() }));
-  app.post<{ Body: { rate: number } }>(
-    "/rate",
-    body({ rate: { type: "integer", minimum: 1_000, maximum: 100_000 } }),
-    async (request) => {
-      if (!config.demoSeed) throw new HttpError(403, "The rate can only be changed in the local demo");
-      await auth(request);
-      await store.setRate(request.body.rate);
-      return { rate: request.body.rate };
-    },
-  );
 
   // ------------------------------------------------------------- Arbiter
 
