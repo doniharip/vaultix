@@ -10,7 +10,7 @@ import "./scenes.css";
 const RISKS: { side: string; label: string; messages: [day: string, text: string][]; points: string[][] }[] = [
   {
     side: "If you are the freelancer",
-    label: "A freelancer writes three messages over nine days. The client starts to type but never answers.",
+    label: "Without Vaultix, a freelancer writes three messages over nine days. The client starts to type but never answers.",
     messages: [["Day 1", "All files are delivered!"], ["Day 4", "Did everything arrive?"], ["Day 9", "Hello? When will you pay?"]],
     points: [
       ["You work first.", "The files are delivered, and the client stops replying."],
@@ -19,7 +19,7 @@ const RISKS: { side: string; label: string; messages: [day: string, text: string
   },
   {
     side: "If you are the client",
-    label: "A client writes three messages over nine days. The freelancer starts to type but never answers.",
+    label: "Without Vaultix, a client writes three messages over nine days. The freelancer starts to type but never answers.",
     messages: [["Day 1", "I just sent the deposit."], ["Day 5", "How is it going?"], ["Day 9", "Can I have my money back?"]],
     points: [
       ["You pay first.", "The deposit is gone, and the work never arrives."],
@@ -29,7 +29,7 @@ const RISKS: { side: string; label: string; messages: [day: string, text: string
 ];
 
 const RULES = [
-  ["Payment is locked first", "The client deposits the full price before work starts. It can only leave escrow by the rules below."],
+  ["Payment is locked first", "The client deposits the full price before work starts. After that, only the rules of the contract can move it."],
   ["No delivery, full refund", "If nothing is delivered by the deadline, the client takes back every USDC. No arbiter needed."],
   ["Silence does not freeze money", "If the client never reviews delivered work, the freelancer is paid after 48 hours."],
   ["Rejected work gets a fair look", "Both sides can agree on a split. If they cannot, an arbiter decides, and can only divide the money between them."],
@@ -91,9 +91,10 @@ export default function Landing() {
         </div>
       </section>
 
-      <section className="block" id="solution">
-        <h2 data-reveal=""><Headline light="Lock the payment." bold="Pay by the rules." /></h2>
-        <Rules rules={RULES} />
+      <section className="block pinned" id="solution">
+        <Rules rules={RULES}>
+          <h2 data-reveal=""><Headline light="Lock the payment." bold="Pay by the rules." /></h2>
+        </Rules>
         <div className="payouts">
           <table>
             <caption data-reveal="">Who receives what, for a 1,000 USDC job</caption>
