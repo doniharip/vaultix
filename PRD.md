@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Tahap 1 sampai 4 selesai di blockchain lokal. Tahap 5 (persiapan deploy dan Base Sepolia) belum dikerjakan |
+| Status | Tahap 1 sampai 4 selesai. Tahap 5 berjalan: kontrak sudah di Base Sepolia, hosting belum |
 | Versi | 0.3 |
 | Tanggal | 25 Desember 2026 |
 | Prioritas | 1. Smart contract, 2. Backend, 3. Website |

@@ -4,7 +4,7 @@ Escrow for Indonesian freelancers who are paid in USDC, with an option to lock t
 
 The client's payment is locked in a smart contract until the work is settled. If the freelancer wants protection from a falling rate, a third user, the option seller, locks rupiah for them in return for a premium.
 
-> **Status: runs locally, not deployed yet.** The contracts have not been audited and only use mock tokens. Do not use this with real money.
+> **Status: the contracts are on the Base Sepolia testnet, the website is not hosted yet.** The contracts have not been audited and only use mock tokens. Do not use this with real money.
 
 ## How it works
 
@@ -61,9 +61,20 @@ The app follows the chain of the backend, so the same code runs in both places.
 | Test ETH | From the app | From a public faucet |
 | Proof | Transaction hashes | Links to BaseScan for every transaction, wallet and contract |
 
-Both show the daily USD rate of the European Central Bank, through [Frankfurter](https://frankfurter.dev). Mainnet is visible in the app but locked, because no contract is deployed there. The testnet contracts are not deployed yet either.
+Both show the daily USD rate of the European Central Bank, through [Frankfurter](https://frankfurter.dev). Mainnet is visible in the app but locked, because no contract is deployed there.
 
-For the testnet, fill in `application/backend/.env.example`. It needs a PostgreSQL server in `DATABASE_URL`. Locally the backend runs PostgreSQL inside Node.js with [PGlite](https://pglite.dev), so there is nothing to install. The tables are created automatically. Once the backend is on the testnet, the homepage lists the contract addresses with links to BaseScan. The website reads `BACKEND_URL` and, if you use your own RPC, `NEXT_PUBLIC_RPC_URL` when it is built.
+| Contract on Base Sepolia | Address |
+|---|---|
+| VaultixEscrow | [0x5651c380EB2F5B7007E099f7B311f8F51666d052](https://sepolia.basescan.org/address/0x5651c380EB2F5B7007E099f7B311f8F51666d052) |
+| VaultixOptions | [0x147753B0F044D77D89e704f5d265FDd529466364](https://sepolia.basescan.org/address/0x147753B0F044D77D89e704f5d265FDd529466364) |
+| MockUSDC | [0x6c577ef10aFFf57d1C2EBc13DE8Dd2E9EbFe9eaB](https://sepolia.basescan.org/address/0x6c577ef10aFFf57d1C2EBc13DE8Dd2E9EbFe9eaB) |
+| MockIDR | [0x1fC29313A59cD895E734662908b776bBc8Ba548c](https://sepolia.basescan.org/address/0x1fC29313A59cD895E734662908b776bBc8Ba548c) |
+
+The source code is verified on [Sourcify](https://repo.sourcify.dev/84532/0x5651c380EB2F5B7007E099f7B311f8F51666d052) and [Blockscout](https://base-sepolia.blockscout.com/address/0x5651c380EB2F5B7007E099f7B311f8F51666d052).
+
+To run the app on your computer with these contracts, use `npm run dev:testnet` instead of `npm run dev`. Its database is kept in `application/.data-testnet`. The keeper is off until you put `KEEPER_PRIVATE_KEY=0x...` in `application/backend/.env.testnet`, which Git ignores. Use a wallet that only holds a little test ETH.
+
+For hosting, fill in `application/backend/.env.example`. It needs a PostgreSQL server in `DATABASE_URL`. Locally the backend runs PostgreSQL inside Node.js with [PGlite](https://pglite.dev), so there is nothing to install. The tables are created automatically. Once the backend is on the testnet, the homepage lists the contract addresses with links to BaseScan. The website reads `BACKEND_URL` and, if you use your own RPC, `NEXT_PUBLIC_RPC_URL` when it is built.
 
 ## Test
 
