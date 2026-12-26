@@ -36,9 +36,10 @@ npm run dev     # local blockchain, backend and website
 Stop `npm run dev` before running `npm run setup` again, because Windows locks files that are in use.
 
 - <http://localhost:3000> is the landing page, with an animated walkthrough of five deals.
-- <http://localhost:3000/demo> is the working demo. Pick a role and choose **Enter demo**. You do not need MetaMask.
+- <http://localhost:3000/demo> is the role demo. Choose freelancer, client, option seller or arbiter and do only the tasks of that role. It is a simulation in the browser, so it needs no wallet, backend or blockchain.
+- <http://localhost:3000/app> is the app that uses the contracts. Pick a role and choose **Enter demo**. You do not need MetaMask.
 
-On the Options page you can change the displayed market rate to try both outcomes.
+On the Options page of the app you can change the displayed market rate to try both outcomes.
 
 The demo wallets come from Anvil and their private keys are public, so never send real assets to them. In the local demo the arbiter can decide a dispute right away. The testnet deploy script gives both sides 48 hours to negotiate first.
 
@@ -58,7 +59,7 @@ npm test
 |---|---|
 | `application/contracts` | `VaultixEscrow`, `VaultixOptions`, the mock tokens, tests and the deploy script |
 | `application/backend` | Fastify API, event indexer and the keeper that enforces time limits |
-| `application/web` | Next.js landing page (`/`) and demo (`/demo`) |
+| `application/web` | Next.js landing page (`/`), role demo (`/demo`) and the app (`/app`) |
 
 After changing a contract, run `npm run build:contracts` to update the ABI in the backend and website.
 
@@ -66,7 +67,7 @@ After changing a contract, run `npm run build:contracts` to update the ABI in th
 
 - **No database.** Sample profiles and agreements live in `application/backend/src/seed.ts`. New profiles, agreements, evidence and reviews are lost when the backend stops, and `npm run dev` starts a fresh local blockchain.
 - **The arbiter is centralized.** They can only divide the payment between the two sides, but you still have to trust their decision.
-- **An option can end during a long dispute.** The demo warns about this when the chosen term is short.
+- **An option can end during a long dispute.** The app warns about this when the chosen term is short.
 - **Mock rupiah.** `MockIDR` stands in for a rupiah stablecoin and has no value.
 
 The product requirements are in [PRD.md](PRD.md), in Indonesian.

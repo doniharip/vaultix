@@ -301,7 +301,18 @@ Berbahasa Inggris dan mengikuti `ui.md`. Istilah yang dipakai: *freelancer*, *cl
 
 **Landing page:** hero kubus, latar belakang, solusi, dan simulasi untuk lima alur: selesai saat kurs turun, selesai saat kurs naik, perpanjangan, refund, dan sengketa.
 
-| Halaman `/demo` | Isi |
+**Demo per peran (`/demo`):** simulasi di browser tanpa wallet, backend, atau blockchain. Pengunjung memilih satu peran dan hanya mengerjakan tugas peran itu. Pihak lain berjalan otomatis, dan aturan serta angkanya sama dengan kontrak.
+
+| Peran | Langkah |
+|---|---|
+| Freelancer | Buat order, bayar premi atau lewati, kirim hasil, terima uang atau sengketa, swap atau simpan USDC |
+| Klien | Pilih freelancer, berikan alamat wallet, deposit, periksa hasil, terima atau sengketa |
+| Penjual opsi | Siapkan rupiah, terima atau lewati permintaan, tunggu pekerjaan selesai, lihat arah kurs |
+| Arbiter | Buka sengketa, baca kedua pihak, bagi dana |
+
+**Aplikasi (`/app`):** memakai kontrak sungguhan.
+
+| Halaman `/app` | Isi |
 |---|---|
 | Daftar dan profil freelancer | Keahlian, rating, riwayat, kontak |
 | Buat order | Kesepakatan, harga, lama kerja |
