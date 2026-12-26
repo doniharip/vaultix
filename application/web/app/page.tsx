@@ -2,12 +2,16 @@ import Link from "next/link";
 import { Contracts } from "@/components/contracts";
 import { Hero } from "@/components/hero";
 import { Headline, Reveal } from "@/components/reveal";
+import { Flow, RateChart, Rules, Terminal, Unanswered } from "@/components/scenes";
 import { Simulation } from "@/components/simulation";
 import "./landing.css";
+import "./scenes.css";
 
-const RISKS = [
+const RISKS: { side: string; label: string; messages: [day: string, text: string][]; points: string[][] }[] = [
   {
     side: "If you are the freelancer",
+    label: "A freelancer writes three messages over nine days. The client starts to type but never answers.",
+    messages: [["Day 1", "All files are delivered!"], ["Day 4", "Did everything arrive?"], ["Day 9", "Hello? When will you pay?"]],
     points: [
       ["You work first.", "The files are delivered, and the client stops replying."],
       ["You live on rupiah.", "If USDC falls from Rp16,000 to Rp15,000, a 1,000 USDC job is suddenly worth Rp1,000,000 less."],
@@ -15,6 +19,8 @@ const RISKS = [
   },
   {
     side: "If you are the client",
+    label: "A client writes three messages over nine days. The freelancer starts to type but never answers.",
+    messages: [["Day 1", "I just sent the deposit."], ["Day 5", "How is it going?"], ["Day 9", "Can I have my money back?"]],
     points: [
       ["You pay first.", "The deposit is gone, and the work never arrives."],
       ["You are in another country.", "Chasing a refund costs more than the job did."],
@@ -70,13 +76,15 @@ export default function Landing() {
           </p>
         </div>
       </section>
+      <div className="wide" data-reveal=""><Flow /></div>
 
       <section className="block" aria-labelledby="background">
         <h2 id="background" data-reveal=""><Headline light="Someone always" bold="goes first" /></h2>
         <div className="risks">
-          {RISKS.map(({ side, points }) => (
+          {RISKS.map(({ side, label, messages, points }) => (
             <div key={side}>
               <h3 data-reveal="">{side}</h3>
+              <Unanswered messages={messages} label={label} />
               {points.map(([title, text]) => <p key={title} data-reveal=""><strong>{title}</strong> {text}</p>)}
             </div>
           ))}
@@ -85,16 +93,14 @@ export default function Landing() {
 
       <section className="block" id="solution">
         <h2 data-reveal=""><Headline light="Lock the payment." bold="Pay by the rules." /></h2>
-        <dl className="rules">
-          {RULES.map(([title, text]) => <div key={title} data-reveal=""><dt>{title}</dt><dd>{text}</dd></div>)}
-        </dl>
+        <Rules rules={RULES} />
         <div className="payouts">
           <table>
             <caption data-reveal="">Who receives what, for a 1,000 USDC job</caption>
-            <thead><tr data-reveal=""><th scope="col">Outcome</th><th scope="col">Freelancer</th><th scope="col">Client</th><th scope="col">Vaultix</th></tr></thead>
+            <thead><tr data-reveal=""><th scope="col">Outcome</th><th scope="col"><i className="key" />Freelancer</th><th scope="col"><i className="key blue" />Client</th><th scope="col"><i className="key yellow" />Vaultix</th></tr></thead>
             <tbody>
               {PAYOUTS.map(([outcome, ...amounts]) => (
-                <tr key={outcome} data-reveal=""><th scope="row">{outcome}</th>{amounts.map((n, i) => <td key={i} className={n ? "" : "zero"}>{n.toLocaleString("en-US")}</td>)}</tr>
+                <tr key={outcome} data-reveal=""><th scope="row">{outcome}<span className="split-bar" aria-hidden="true">{amounts.map((n, i) => n > 0 ? <i key={i} style={{ flexGrow: n }} /> : <i key={i} hidden />)}</span></th>{amounts.map((n, i) => <td key={i} className={n ? "" : "zero"}>{n.toLocaleString("en-US")}</td>)}</tr>
               ))}
             </tbody>
           </table>
@@ -104,6 +110,7 @@ export default function Landing() {
 
       <section className="block" id="rate">
         <h2 data-reveal=""><Headline light="Rates move." bold="Yours can stay." /></h2>
+        <div data-reveal=""><RateChart /></div>
         <dl className="rules">
           {OPTION_RULES.map(([title, text]) => <div key={title} data-reveal=""><dt>{title}</dt><dd>{text}</dd></div>)}
         </dl>
@@ -128,6 +135,19 @@ export default function Landing() {
 
       <Contracts />
 
+      <section className="block split build" id="build">
+        <div className="copy">
+          <h2 data-reveal=""><Headline light="Build on" bold="the same rules" /></h2>
+          <p data-reveal="">Read orders and send transactions with the TypeScript SDK, or let an AI assistant look things up through the MCP server. The assistant can prepare a transaction, but only your wallet can sign it.</p>
+          <p className="links" data-reveal="">
+            <Link href="/docs" className="cta solid">Read the docs</Link>
+            <Link href="/docs/sdk" className="cta">SDK</Link>
+            <Link href="/docs/mcp" className="cta">MCP server</Link>
+          </p>
+        </div>
+        <div data-reveal=""><Terminal /></div>
+      </section>
+
       <section className="finish">
         <p className="tagline-static" data-reveal=""><Headline light="Now play" bold="every side." /></p>
         <div className="finish-row">
@@ -139,7 +159,7 @@ export default function Landing() {
       </section>
 
       <footer className="foot">
-        <span>Vaultix is a portfolio project.</span>
+        <span>Vaultix is a portfolio project. <Link href="/docs">Docs</Link></span>
         <span>It uses test tokens only, and the contracts have not been audited.</span>
       </footer>
     </main>

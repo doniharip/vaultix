@@ -1,0 +1,108 @@
+/* Moving scenes on the landing page. lib/scene.ts moves them, so they also run after "Play animations" with reduced motion on. */
+.motion { padding: 8px 0; border: 0; background: none; color: #fff; font-size: 14px; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.motion:hover { text-decoration-thickness: 2px; }
+.flow figcaption, .chart figcaption { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 24px; font-size: 14px; color: var(--soft); }
+
+/* USDC to rupiah */
+.wide { padding: 0 var(--pad-x); }
+.flow { margin-top: clamp(48px, 6vw, 88px); }
+.flow-track { position: relative; height: clamp(150px, 17vw, 240px); margin: 0 calc(var(--pad-x) * -1); overflow: hidden; }
+.flow-track::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1.5px; background: rgba(255, 255, 255, .35); }
+.pill { position: absolute; top: 50%; transform: translate(-50%, -50%); padding: 9px 20px; border: 1.5px solid #fff; border-radius: 99px; background: #000; font-size: clamp(14px, 1.25vw, 20px); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.pill b { font-weight: 600; }
+.pill b + b, .pill.out b:first-child { display: none; }
+.pill.out { background: #fff; color: #000; }
+.pill.out b + b { display: inline; }
+.pane { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: clamp(124px, 15vw, 210px); aspect-ratio: 1; display: grid; place-items: center; border: 1.5px solid #fff; border-radius: 18%; background: radial-gradient(circle at 30% 20%, #2a2a2a, #000 62%); box-shadow: -6px 0 0 -1px #2f5bff, 6px 0 0 -1px #ffd23f, 0 0 60px rgba(255, 255, 255, .1); }
+.pane .logo-mark { width: 38%; height: auto; aspect-ratio: 13 / 12; margin: 0; }
+
+/* Unanswered messages */
+.chat { min-height: 212px; margin-top: 24px; display: grid; align-content: start; justify-items: end; gap: 10px; }
+.risks .chat p { display: flex; align-items: center; gap: 12px; padding: 0; border: 0; font-size: 15px; line-height: 1.4; }
+.chat .said span { padding: 9px 16px; border-radius: 18px 18px 4px 18px; background: #fff; color: #000; font-weight: 500; }
+.chat small { font-size: 13px; color: var(--soft); white-space: nowrap; }
+.reply { justify-self: start; display: flex; gap: 5px; padding: 13px 16px; border: 1.5px solid rgba(255, 255, 255, .45); border-radius: 18px 18px 18px 4px; }
+.reply i { width: 6px; height: 6px; border-radius: 50%; background: #fff; }
+
+/* Rules, with a drawing that follows them */
+.rules-live { display: grid; grid-template-columns: 1fr 1fr; gap: 40px clamp(40px, 7vw, 120px); align-items: start; margin-top: clamp(40px, 5vw, 72px); }
+.rules-live dl { border-top: 1.5px solid rgba(255, 255, 255, .8); }
+.rule { position: relative; padding: clamp(24px, 3.4vw, 52px) 0; border-bottom: 1px solid var(--line); }
+.rule > i { position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: #fff; transform: scaleX(0); transform-origin: left; }
+.rule dt { font-size: clamp(20px, 2.1vw, 34px); line-height: 1.2; font-weight: 600; letter-spacing: -.02em; }
+.rule dd { margin-top: 8px; color: var(--soft); font-weight: 300; max-width: 34em; }
+.rules-stage { position: sticky; top: calc(50vh - 210px); }
+.rules-stage svg { display: block; width: 100%; max-width: 620px; margin: 0 auto; }
+.rules-stage text { fill: #fff; font-size: 15px; text-anchor: middle; font-variant-numeric: tabular-nums; }
+.rules-stage .amount { font-size: 21px; font-weight: 700; letter-spacing: -.02em; }
+.rules-stage .held { font-size: 26px; }
+.rules-stage .who { font-weight: 500; }
+.rules-stage .note { font-weight: 500; }
+.rules-stage .thread { stroke: rgba(255, 255, 255, .4); stroke-width: 1.5; }
+.rules-stage .ring { fill: #000; stroke: rgba(255, 255, 255, .6); stroke-width: 1.5; }
+.coin-g rect { fill: #fff; }
+.coin-g text { fill: #000; font-weight: 700; }
+.vault-g .box { fill: #000; stroke: rgba(255, 255, 255, .6); stroke-width: 1.5; }
+.vault-g :is(.blue, .yellow) { fill: none; stroke-width: 3; opacity: 0; transition: opacity .4s; }
+.vault-g .blue { stroke: #2f5bff; }
+.vault-g .yellow { stroke: #ffd23f; }
+.vault-g.full .box { stroke: #fff; }
+.vault-g.full :is(.blue, .yellow) { opacity: 1; }
+.vault-g.disputed .box { stroke: #ffd23f; stroke-dasharray: 6 5; }
+.vault-g.disputed :is(.blue, .yellow) { opacity: 0; }
+.clock-back { fill: rgba(255, 255, 255, .28); }
+.clock-fill { fill: #fff; }
+
+/* Who gets what: one bar per outcome, in the order of the columns */
+.payouts tbody tr { position: relative; }
+.payouts tr:has(.split-bar) > * { padding-bottom: 22px; }
+.split-bar { position: absolute; left: 0; right: 0; bottom: 8px; height: 5px; display: flex; gap: 3px; transform-origin: left; transition: transform 1.3s cubic-bezier(.2, .7, .2, 1) calc(var(--wait, 0ms) + .25s); }
+.landing[data-armed] tr:not([data-reveal="in"]) .split-bar { transform: scaleX(0); }
+.split-bar i { background: #fff; border-radius: 2px; }
+.split-bar i:nth-child(2) { background: #2f5bff; }
+.split-bar i:nth-child(3) { background: #ffd23f; }
+.split-bar i[hidden] { display: block; width: 0; margin-left: -3px; }
+.key { display: inline-block; width: 9px; height: 9px; margin-right: 7px; border-radius: 2px; background: #fff; }
+.key.blue { background: #2f5bff; }
+.key.yellow { background: #ffd23f; }
+
+/* Rate chart */
+.chart { margin-top: clamp(48px, 6vw, 88px); }
+.chart-area { position: relative; height: clamp(240px, 30vw, 430px); border-bottom: 1.5px solid rgba(255, 255, 255, .8); }
+.chart-area svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.chart-area :is(line, polyline) { fill: none; vector-effect: non-scaling-stroke; }
+.locked-line { stroke: #ffd23f; stroke-width: 2; transform: translateY(.4px); }
+.locked-line.blue { stroke: #2f5bff; transform: translateY(-.4px); }
+.market-line { stroke: #fff; stroke-width: 3; stroke-linejoin: round; }
+.gap { fill: rgba(255, 255, 255, .1); }
+.gap.covered { fill: rgba(47, 91, 255, .38); }
+.axis { position: absolute; left: 0; transform: translateY(calc(-100% - 8px)); font-size: 15px; font-weight: 500; }
+.dot-now { position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 5px #000; }
+.dot-now span { position: absolute; left: 24px; bottom: 16px; padding: 4px 12px; border-radius: 99px; background: #fff; color: #000; font-size: 14px; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.dot-now.below span { bottom: auto; top: 16px; }
+.dot-now.flip span { left: auto; right: 0; }
+.chart-values { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px 32px; padding: 24px 0 14px; }
+.chart-values dt { font-size: 14px; color: var(--soft); }
+.chart-values dd { font-size: clamp(18px, 2.4vw, 38px); line-height: 1.25; font-weight: 600; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.chart-values .best { font-size: clamp(16px, 1.7vw, 26px); }
+
+/* For developers */
+.build h2 { font-size: clamp(34px, 5.2vw, 84px); line-height: 1.08; font-weight: 300; letter-spacing: -.03em; color: #fff; }
+.build h2 strong { font-weight: 700; display: block; }
+.build { align-items: center; }
+.build .copy .links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+.terminal { min-height: 280px; padding: clamp(20px, 2.6vw, 36px); border: 1.5px solid rgba(255, 255, 255, .8); border-radius: 14px; box-shadow: -5px 0 0 -1px #2f5bff, 5px 0 0 -1px #ffd23f; font-size: clamp(14px, 1.1vw, 17px); }
+.terminal p { margin-bottom: 12px; }
+.terminal .ask { min-height: 3.2em; font-weight: 600; }
+.terminal .tool { font-family: ui-monospace, Consolas, monospace; font-size: 13px; color: var(--soft); overflow-wrap: anywhere; }
+.terminal .answer b { font-weight: 600; margin-left: 6px; }
+.caret { display: inline-block; width: 8px; height: 1.05em; margin-left: 3px; vertical-align: text-bottom; background: #fff; }
+
+@media (max-width: 760px) {
+  .flow-track .pill:nth-child(even) { display: none; }
+  .pill { padding: 7px 14px; }
+  .rules-live { grid-template-columns: 1fr; gap: 24px; }
+  .rules-stage { position: static; order: -1; }
+  .chart-values { grid-template-columns: 1fr 1fr; }
+  .chart-values div:last-child { grid-column: 1 / -1; }
+}

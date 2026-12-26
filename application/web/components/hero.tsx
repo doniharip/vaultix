@@ -63,6 +63,7 @@ export function Hero() {
               <li><a href="#about">About</a></li>
               <li><a href="#solution">Solution</a></li>
               <li><a href="#simulation">Simulation</a></li>
+              <li><Link href="/docs">Docs</Link></li>
               <li><Link href="/app" className="order-now">Order now</Link></li>
             </ul>
           </nav>
