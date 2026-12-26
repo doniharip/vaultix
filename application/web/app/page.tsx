@@ -2,17 +2,25 @@ import Link from "next/link";
 import { Contracts } from "@/components/contracts";
 import { Hero } from "@/components/hero";
 import { Headline, Reveal } from "@/components/reveal";
-import { Flow, RateChart, Rules, Terminal, Unanswered } from "@/components/scenes";
+import { Flow, RateChart, Rules, Terminal, Unanswered, type Story } from "@/components/scenes";
 import { Simulation } from "@/components/simulation";
 import "./landing.css";
 import "./scenes.css";
 
-const RISKS: { side: string; label: string; scam: string; messages: [day: string, text: string][]; points: string[][] }[] = [
+const RISKS: { side: string; without: Story; safe: Story; points: string[][] }[] = [
   {
     side: "If you are the freelancer",
-    label: "Without Vaultix, a freelancer writes three messages over nine days. The client starts to type but never answers, keeps the files and does not pay.",
-    scam: "The client has your files and is gone.",
-    messages: [["Day 1", "All files are delivered!"], ["Day 4", "Did everything arrive?"], ["Day 9", "Hello? When will you pay?"]],
+    without: {
+      label: "Without Vaultix, a freelancer writes three messages over nine days. The client starts to type but never answers, keeps the files and does not pay.",
+      messages: [["Day 1", "All files are delivered!"], ["Day 4", "Did everything arrive?"], ["Day 9", "Hello? When will you pay?"]],
+      ending: ["Scammed", "The client has your files and is gone."],
+    },
+    safe: {
+      label: "With Vaultix, the client does not answer either. After 48 hours the escrow pays the freelancer 950 USDC.",
+      messages: [["Day 1", "All files are delivered!"], ["Day 2", "Did everything arrive?"]],
+      escrow: { limit: "48-hour limit", pays: "950" },
+      ending: ["Paid", "950 USDC on day 3, after the 5% fee."],
+    },
     points: [
       ["You work first.", "The files are delivered, and the client stops replying."],
       ["You live on rupiah.", "If USDC falls from Rp16,000 to Rp15,000, a 1,000 USDC job is suddenly worth Rp1,000,000 less."],
@@ -20,9 +28,17 @@ const RISKS: { side: string; label: string; scam: string; messages: [day: string
   },
   {
     side: "If you are the client",
-    label: "Without Vaultix, a client writes three messages over nine days. The freelancer starts to type but never answers, and keeps the deposit.",
-    scam: "The freelancer has your money and is gone.",
-    messages: [["Day 1", "I just sent the deposit."], ["Day 5", "How is it going?"], ["Day 9", "Can I have my money back?"]],
+    without: {
+      label: "Without Vaultix, a client writes three messages over nine days. The freelancer starts to type but never answers, and keeps the deposit.",
+      messages: [["Day 1", "I just sent the deposit."], ["Day 5", "How is it going?"], ["Day 9", "Can I have my money back?"]],
+      ending: ["Scammed", "The freelancer has your money and is gone."],
+    },
+    safe: {
+      label: "With Vaultix, the freelancer does not answer either. After the deadline the client takes all 1,000 USDC back from the escrow.",
+      messages: [["Day 1", "I just sent the deposit."], ["Day 5", "How is it going?"]],
+      escrow: { limit: "Deadline: day 7", pays: "1,000" },
+      ending: ["Refunded", "You take back all 1,000 USDC."],
+    },
     points: [
       ["You pay first.", "The deposit is gone, and the work never arrives."],
       ["You are in another country.", "Chasing a refund costs more than the job did."],
@@ -83,10 +99,10 @@ export default function Landing() {
       <section className="block" aria-labelledby="background">
         <h2 id="background" data-reveal=""><Headline light="Someone always" bold="goes first" /></h2>
         <div className="risks">
-          {RISKS.map(({ side, label, scam, messages, points }) => (
+          {RISKS.map(({ side, without, safe, points }) => (
             <div key={side}>
               <h3 data-reveal="">{side}</h3>
-              <Unanswered messages={messages} label={label} scam={scam} />
+              <Unanswered without={without} safe={safe} />
               {points.map(([title, text]) => <p key={title} data-reveal=""><strong>{title}</strong> {text}</p>)}
             </div>
           ))}

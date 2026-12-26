@@ -14,11 +14,32 @@
 .pane { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: clamp(124px, 15vw, 210px); aspect-ratio: 1; display: grid; place-items: center; border: 1.5px solid #fff; border-radius: 18%; background: radial-gradient(circle at 30% 20%, #2a2a2a, #000 62%); box-shadow: -6px 0 0 -1px #2f5bff, 6px 0 0 -1px #ffd23f; }
 .pane .logo-mark { width: 38%; height: auto; aspect-ratio: 13 / 12; margin: 0; }
 
-/* Unanswered messages */
-.chat { margin: 24px 0; padding: 18px; border: 1.5px dashed #ffd23f; border-radius: 14px; }
-.risks .chat .without { display: inline-flex; gap: 8px; margin-bottom: 18px; padding: 5px 14px 5px 10px; border-radius: 99px; background: #ffd23f; color: #000; font-weight: 600; }
-.without svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; }
-.chat-lines { display: grid; align-content: start; justify-items: end; gap: 10px; }
+/* Unanswered messages: the same place shows them without Vaultix, and then with it */
+.chat { display: grid; margin: 24px 0; padding: 18px; border: 1.5px dashed #ffd23f; border-radius: 14px; }
+.chat.protected { border: 1.5px solid #fff; box-shadow: -5px 0 0 -1px #2f5bff, 5px 0 0 -1px #ffd23f; }
+.chat-part { grid-area: 1 / 1; display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+.chat-part.safe { opacity: 0; }
+.risks .chat .side { display: inline-flex; gap: 8px; margin-bottom: 18px; padding: 5px 14px 5px 10px; border-radius: 99px; background: #ffd23f; color: #000; font-weight: 600; }
+.risks .chat .safe .side { background: #fff; }
+.side svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.chat-lines { flex: 1; width: 100%; display: grid; align-content: start; justify-items: end; gap: 10px; }
+
+/* The escrow above the messages, with a clock that runs while nobody answers */
+.hold { width: 100%; display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+.hold > :is(.hold-box, .hold-you) { flex: none; display: grid; place-content: center; text-align: center; width: 78px; height: 64px; border: 1.5px solid rgba(255, 255, 255, .45); line-height: 1.25; }
+.hold-box { border-radius: 14px; }
+.hold-you { border-radius: 99px; }
+.hold :is(.hold-box, .hold-you) b { font-size: 19px; font-variant-numeric: tabular-nums; }
+.hold-box.full { border-color: #fff; box-shadow: -4px 0 0 -1px #2f5bff, 4px 0 0 -1px #ffd23f; }
+.hold .hold-you.full { border-color: #fff; background: #fff; color: #000; }
+.hold-you.full small { color: #000; }
+.hold-line { flex: 1; position: relative; min-width: 0; height: 64px; }
+.hold-line::before { content: ""; position: absolute; left: -8px; right: -12px; top: 50%; height: 1.5px; background: rgba(255, 255, 255, .4); }
+.hold-limit { position: absolute; left: 0; right: 0; bottom: calc(50% + 8px); text-align: center; line-height: 1.4; }
+.hold-limit > span { display: block; height: 5px; margin-top: 2px; border-radius: 9px; background: var(--line); overflow: hidden; }
+.hold-limit i { display: block; height: 100%; background: #fff; transform-origin: left; }
+.hold-coin { position: absolute; top: 50%; transform: translate(-50%, -50%); padding: 3px 12px; border-radius: 99px; background: #fff; color: #000; font-size: 15px; opacity: 0; }
+
 .risks .chat p { display: flex; align-items: center; gap: 12px; padding: 0; border: 0; font-size: 15px; line-height: 1.4; }
 .chat .said span { padding: 9px 16px; border-radius: 18px 18px 4px 18px; background: #fff; color: #000; font-weight: 500; }
 .chat small { font-size: 13px; color: var(--soft); white-space: nowrap; }
@@ -26,8 +47,9 @@
 /* The dots and the ending share one place, so the box keeps its height. */
 .chat-end { justify-self: stretch; display: grid; align-items: center; margin-top: 6px; }
 .chat-end > * { grid-area: 1 / 1; }
-.risks .chat .scam { flex-wrap: wrap; gap: 2px 10px; padding: 11px 16px; border-radius: 10px; background: #ffd23f; color: #000; transform-origin: 0 50%; }
-.risks .chat .scam strong { font-weight: 700; color: #000; }
+.risks .chat .ending { flex-wrap: wrap; gap: 2px 10px; padding: 11px 16px; border-radius: 10px; background: #ffd23f; color: #000; transform-origin: 0 50%; }
+.risks .chat .safe .ending { background: #fff; }
+.risks .chat .ending strong { font-weight: 700; color: #000; }
 .reply { justify-self: start; display: flex; gap: 5px; padding: 13px 16px; border: 1.5px solid rgba(255, 255, 255, .45); border-radius: 18px 18px 18px 4px; }
 .reply i { width: 6px; height: 6px; border-radius: 50%; background: #fff; }
 

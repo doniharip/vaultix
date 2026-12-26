@@ -55,49 +55,113 @@ export function Flow() {
 // --------------------------------------------------------- Waiting for an answer
 
 const GAP = 2.3;
+/** How long the ending stays, after the last message was ignored. */
+const ENDING = 4.5;
 
-/** What happens without an escrow: someone keeps writing while the other side almost answers. */
-export function Unanswered({ messages, label, scam }: { messages: [day: string, text: string][]; label: string; scam: string }) {
+export interface Story {
+  /** Describes the whole scene for people who cannot see it. */
+  label: string;
+  messages: [day: string, text: string][];
+  ending: [title: string, text: string];
+  /** Only with Vaultix: the time limit that runs while nobody answers, and what the writer receives after it. */
+  escrow?: { limit: string; pays: string };
+}
+
+const lengthOf = (story: Story) => story.messages.length * GAP + ENDING + (story.escrow ? 1.2 : 0);
+
+/** Someone writes and the other side almost answers. With an escrow, its clock runs meanwhile and then it pays. */
+function storyDrawer(root: HTMLElement, { messages, escrow }: Story, length: number) {
+  const items = all(root, ".said");
+  const ignored = all(root, ".ignored");
+  const [ending, typing] = [one(root, ".ending"), one(root, ".reply")];
+  const dots = all(typing, "i");
+  const hold = escrow && {
+    box: one(root, ".hold-box"),
+    held: one(root, ".hold-box b"),
+    limit: one(root, ".hold-limit"),
+    bar: one(root, ".hold-limit i"),
+    coin: one(root, ".hold-coin"),
+    got: one(root, ".hold-you b"),
+    you: one(root, ".hold-you"),
+  };
   const asked = messages.length * GAP;
-  const length = asked + 4.5;
-  const ref = useScene<HTMLDivElement>((root) => {
-    const items = all(root, ".said");
-    const ignored = all(root, ".ignored");
-    const ending = one(root, ".scam");
-    const typing = one(root, ".reply");
-    const dots = all(typing, "i");
-    return (time) => {
-      const t = time % length;
-      const end = ease(t, length - 0.5, length);
-      items.forEach((item, i) => {
-        const shown = ease(t, i * GAP + 0.2, i * GAP + 0.7);
-        item.style.opacity = String(shown * (1 - end));
-        item.style.transform = `translateY(${((1 - shown) * 14).toFixed(1)}px)`;
-      });
-      // Once the dots stop, it is clear that this message gets no answer.
-      ignored.forEach((mark, i) => (mark.style.opacity = String(ease(t, i * GAP + 1.9, i * GAP + 2.2))));
-      const over = ease(t, asked + 0.1, asked + 0.6);
-      ending.style.opacity = String(over * (1 - end));
-      ending.style.transform = `scale(${(0.92 + over * 0.08).toFixed(3)})`;
-      // The dots appear after every message and vanish again.
-      const wait = t % GAP;
-      const on = t < asked ? ease(wait, 0.9, 1.1) * (1 - ease(wait, 1.8, 2)) : 0;
-      typing.style.opacity = String(on);
-      dots.forEach((dot, i) => (dot.style.transform = `translateY(${(Math.sin(t * 9 - i * 0.9) * 2.5).toFixed(1)}px)`));
-    };
-  });
+  return (t: number) => {
+    root.style.opacity = String(ease(t, 0, 0.4) * (1 - ease(t, length - 0.5, length)));
+    items.forEach((item, i) => {
+      const shown = ease(t, i * GAP + 0.2, i * GAP + 0.7);
+      item.style.opacity = String(shown);
+      item.style.transform = `translateY(${((1 - shown) * 14).toFixed(1)}px)`;
+    });
+    // Once the dots stop, it is clear that this message gets no answer.
+    ignored.forEach((mark, i) => (mark.style.opacity = String(ease(t, i * GAP + 1.9, i * GAP + 2.2))));
+    // The dots appear after every message and vanish again.
+    const wait = t % GAP;
+    typing.style.opacity = String(t < asked ? ease(wait, 0.9, 1.1) * (1 - ease(wait, 1.8, 2)) : 0);
+    dots.forEach((dot, i) => (dot.style.transform = `translateY(${(Math.sin(t * 9 - i * 0.9) * 2.5).toFixed(1)}px)`));
+
+    let end = asked + 0.1;
+    if (hold) {
+      const go = ease(t, asked + 0.2, asked + 1.2);
+      hold.bar.style.transform = `scaleX(${Math.min(1, Math.max(0, (t - 0.7) / (asked - 0.6))).toFixed(4)})`;
+      hold.limit.style.opacity = String(1 - ease(go, 0, 0.2));
+      hold.coin.style.opacity = go > 0 && go < 1 ? "1" : "0";
+      hold.coin.style.left = `${(go * 100).toFixed(2)}%`;
+      hold.box.classList.toggle("full", go === 0);
+      hold.held.textContent = go === 0 ? "1,000" : "0";
+      hold.you.classList.toggle("full", go === 1);
+      hold.got.textContent = go === 1 ? escrow.pays : "0";
+      end = asked + 1.2;
+    }
+    const over = ease(t, end, end + 0.5);
+    ending.style.opacity = String(over);
+    ending.style.transform = `scale(${(0.92 + over * 0.08).toFixed(3)})`;
+  };
+}
+
+function StoryLines({ story: { label, messages, ending, escrow } }: { story: Story }) {
   return (
-    <div className="chat" ref={ref}>
-      <p className="without"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>Without Vaultix</p>
+    <div className={escrow ? "chat-part safe" : "chat-part"}>
+      <p className="side">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d={escrow ? "M5 13l5 5L19 7" : "M6 6l12 12M18 6L6 18"} /></svg>
+        {escrow ? "With Vaultix" : "Without Vaultix"}
+      </p>
       <div className="chat-lines" role="img" aria-label={label}>
+        {escrow && (
+          <div className="hold">
+            <span className="hold-box full"><b>1,000</b><small>Escrow</small></span>
+            <span className="hold-line">
+              <span className="hold-limit"><small>{escrow.limit}</small><span><i /></span></span>
+              <b className="hold-coin">{escrow.pays}</b>
+            </span>
+            <span className="hold-you"><b>0</b><small>You</small></span>
+          </div>
+        )}
         {messages.map(([day, text]) => <p key={day} className="said"><small>{day}<b className="ignored">No reply</b></small><span>{text}</span></p>)}
         <div className="chat-end">
           <span className="reply"><i /><i /><i /></span>
-          <p className="scam"><strong>Scammed</strong>{scam}</p>
+          <p className="ending"><strong>{ending[0]}</strong>{ending[1]}</p>
         </div>
       </div>
     </div>
   );
+}
+
+/** The same silence twice: first without Vaultix, then with it. */
+export function Unanswered({ without, safe }: { without: Story; safe: Story }) {
+  const ref = useScene<HTMLDivElement>((root) => {
+    const [first, second] = [lengthOf(without), lengthOf(safe)];
+    const parts = all(root, ".chat-part");
+    const [drawFirst, drawSecond] = [storyDrawer(parts[0]!, without, first), storyDrawer(parts[1]!, safe, second)];
+    return (time) => {
+      const t = time % (first + second);
+      const protectedNow = t >= first;
+      root.classList.toggle("protected", protectedNow);
+      parts[protectedNow ? 0 : 1]!.style.opacity = "0";
+      if (protectedNow) drawSecond(t - first);
+      else drawFirst(t);
+    };
+  });
+  return <div className="chat" ref={ref}><StoryLines story={without} /><StoryLines story={safe} /></div>;
 }
 
 // ----------------------------------------------------------------- The rules
