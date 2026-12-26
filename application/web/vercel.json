@@ -1,6 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "installCommand": "npm ci && npm ci --prefix ../backend",
+  "installCommand": "npm ci && npm ci --prefix ../backend && npm ci --prefix ../sdk",
   "crons": [
     {
       "path": "/api/status",
