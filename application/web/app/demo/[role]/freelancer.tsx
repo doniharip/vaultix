@@ -34,7 +34,8 @@ function Create({ s, go }: PlayProps) {
   return (
     <section>
       <h2>Create the order</h2>
-      <p>You and the client already agreed on the job. Put it on record. You deposit nothing.</p>
+      <p className="warn">Before this step, the client found your profile and messaged you privately through the phone number or social media listed there. You agreed on the job in that chat, and the client sent you their wallet address.</p>
+      <p>Now put the agreement on record. You deposit nothing.</p>
       <Form wide onData={(f) => {
         const amount = parseUsdc(price);
         if (amount < USDC || amount > 10_000n * USDC) throw new Error("In this demo the price can be from 1 to 10,000 USDC");
@@ -45,7 +46,7 @@ function Create({ s, go }: PlayProps) {
         ]));
       }}>
         <AddressField label="Client wallet address" sample={SAMPLE_CLIENT} />
-        <p className="muted full">In a real deal, the client sends you this address in a private chat.</p>
+        <p className="muted full">Paste the address the client sent you in the private chat. For this demo, you can use the sample.</p>
         <label>Type of work<select name="category">{["Design", "Web development", "Writing", "Video editing", "Marketing"].map((c) => <option key={c}>{c}</option>)}</select></label>
         <label>What you will deliver<input name="title" required minLength={3} maxLength={80} defaultValue="Logo and brand kit" /></label>
         <label>Price (USDC)<input value={price} onChange={(e) => setPrice(e.target.value)} inputMode="decimal" required />
