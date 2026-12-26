@@ -128,6 +128,7 @@ export default function Landing() {
       <section className="finish">
         <p className="tagline-static" data-reveal=""><Headline light="Now play" bold="every side." /></p>
         <div className="finish-row">
+          <Link href="/app" className="cta solid">Order now</Link>
           <Link href="/demo" className="cta">Try the Demo</Link>
           <span className="cta-line" />
           <span className="count" aria-hidden="true">Demo</span>

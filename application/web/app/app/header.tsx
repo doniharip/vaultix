@@ -3,13 +3,13 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Logo } from "@/components/logo";
-import { short } from "@/lib/format";
+import { rate, short } from "@/lib/format";
 import { useAction } from "@/lib/ui";
 import { useWallet } from "@/lib/wallet";
 import { NetworkSwitch, WrongNetwork } from "./network";
 
 export function Header() {
-  const { me, ready, error, hasWallet, login, logout } = useWallet();
+  const { config, me, ready, error, hasWallet, login, logout } = useWallet();
   const { busy, run, status } = useAction();
   const path = usePathname();
   const links = [
@@ -36,6 +36,7 @@ export function Header() {
       </header>
       <div className="wallet">
         <NetworkSwitch />
+        {config?.rate && <p className="rate-now" title="Daily rate of the European Central Bank">1 USDC ≈ {rate(config.rate)}<small>Daily market rate</small></p>}
         {me ? (
           <>
             <p>Signed in as <strong>{me.name || short(me.wallet)}</strong></p>

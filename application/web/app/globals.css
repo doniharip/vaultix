@@ -35,6 +35,8 @@ a { color: inherit; }
 .cta { flex: none; padding: 0 15px; min-height: 48px; display: inline-flex; align-items: center; justify-content: center; border: 1.5px solid rgba(255, 255, 255, .85); border-radius: 6px; background: rgba(0, 0, 0, .15); color: #fff; font-size: 14px; font-weight: 400; text-decoration: none; cursor: pointer; transition: background .25s, color .25s; }
 .cta:hover:not(:disabled) { background: #fff; color: #000; }
 .cta:disabled { opacity: .45; cursor: default; }
+.cta.solid { background: #fff; color: #000; font-weight: 500; }
+.cta.solid:hover:not(:disabled) { background: transparent; color: #fff; }
 
 @media (max-width: 640px) {
   .nav-links { gap: 16px; }

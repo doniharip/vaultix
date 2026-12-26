@@ -63,6 +63,7 @@ export function Hero() {
               <li><a href="#about">About</a></li>
               <li><a href="#solution">Solution</a></li>
               <li><a href="#simulation">Simulation</a></li>
+              <li><Link href="/app" className="order-now">Order now</Link></li>
             </ul>
           </nav>
         </header>
@@ -77,6 +78,7 @@ export function Hero() {
         </div>
         <p className="tagline">Get paid in USDC.<br />Count on <strong>rupiah.</strong></p>
         <div className="cta-row">
+          <Link href="/app" className="cta solid">Order now</Link>
           <Link href="/demo" className="cta">Try the Demo</Link>
           <span className="cta-line" />
           <span className="count" aria-hidden="true">0{slide + 1}</span>
