@@ -1,0 +1,38 @@
+{
+  "name": "vaultix-sdk",
+  "version": "0.1.0",
+  "description": "TypeScript SDK for Vaultix, an escrow for freelancers paid in USDC on Base Sepolia",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/doniharip/vaultix.git",
+    "directory": "application/sdk"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "prepack": "npm run build",
+    "typecheck": "tsc",
+    "test": "node --test test/*.test.ts"
+  },
+  "peerDependencies": {
+    "viem": "^2.58.15"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^5.9.3",
+    "viem": "^2.58.15"
+  }
+}

@@ -1,4 +1,4 @@
-// Menyalin ABI hasil compile Foundry ke backend dan web. Jalankan setelah kontrak berubah.
+// Menyalin ABI hasil compile Foundry ke backend, web, dan sdk. Jalankan setelah kontrak berubah.
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 
 const root = new URL("..", import.meta.url);
@@ -13,7 +13,7 @@ export const usdcAbi = ${abi("MockUSDC")} as const;
 
 export const idrAbi = ${abi("MockIDR")} as const;
 `;
-for (const target of ["backend/src/abi.ts", "web/lib/abi.ts"]) {
+for (const target of ["backend/src/abi.ts", "web/lib/abi.ts", "sdk/src/abi.ts"]) {
   const url = new URL(target, root);
   if (existsSync(new URL(".", url))) writeFileSync(url, code);
 }
