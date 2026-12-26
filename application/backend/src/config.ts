@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 import { getAddress, toHex, type Address, type Hex } from "viem";
 import { mnemonicToAccount } from "viem/accounts";
 
@@ -18,6 +19,8 @@ const localKeeperKey = () =>
   toHex(mnemonicToAccount(ANVIL_MNEMONIC, { addressIndex: 9 }).getHdKey().privateKey!);
 
 /** Alamat lokal selalu sama karena wallet pertama Anvil men-deploy empat kontrak ini lebih dulu. */
+if (!local && !env.DATABASE_URL) throw new Error(`DATABASE_URL is required for chain ${chainId}`);
+
 export const config = {
   chainId,
   rpcUrl: env.RPC_URL || "http://127.0.0.1:8545",
@@ -30,6 +33,10 @@ export const config = {
   webOrigin: env.WEB_ORIGIN || "http://localhost:3000",
   port: Number(env.PORT || 4000),
   keeperKey: (env.KEEPER_PRIVATE_KEY || (local ? localKeeperKey() : undefined)) as Hex | undefined,
+  /** Tanpa URL, database lokal disimpan di folder data bersama isi blockchain lokal. */
+  databaseUrl: env.DATABASE_URL || undefined,
+  dataDir: env.DATA_DIR || fileURLToPath(new URL("../../.data/", import.meta.url)),
+  local,
   /** Kurs USD ke rupiah, hanya untuk tampilan. */
   rateUrl: env.RATE_URL || "https://api.frankfurter.dev/v1/latest?base=USD&symbols=IDR",
 };

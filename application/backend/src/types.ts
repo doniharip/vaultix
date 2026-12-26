@@ -96,6 +96,12 @@ export interface ChainEvent {
   block: bigint;
 }
 
+/** Blok terakhir yang sudah disalin. Hash-nya dipakai untuk tahu jika blockchain berubah di belakang kita. */
+export interface Cursor {
+  block: bigint;
+  hash: Hex;
+}
+
 export interface Evidence {
   id: string;
   orderId: number;

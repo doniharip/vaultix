@@ -193,7 +193,7 @@ test("backend dinyalakan ulang: status dan rating terbaca lagi, event tidak dobe
   await fresh.indexer.tick();
   assert.deepEqual((await fresh.call(null, "GET", url)).json().stats, old.stats);
   const count = (await fresh.store.listNotifications(old.wallet)).length;
-  await fresh.store.applyBlocks([], [], [], 0n); // paksa baca ulang dari awal
+  await fresh.store.resetChain(); // paksa baca ulang dari awal
   await fresh.indexer.tick();
   assert.equal((await fresh.store.listNotifications(old.wallet)).length, count);
   await fresh.app.close();

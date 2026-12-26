@@ -7,7 +7,8 @@ import { config as base, type Config } from "../src/config.ts";
 import { Indexer } from "../src/indexer.ts";
 import { Keeper } from "../src/keeper.ts";
 import { seed } from "./seed.ts";
-import { MemoryStore } from "../src/store.ts";
+import { openDb, type Db } from "../src/db.ts";
+import { Store } from "../src/store.ts";
 import { account, startAnvil } from "../scripts/local.ts";
 
 export const CLIENT = 3;
@@ -25,9 +26,13 @@ export async function setup(port: number, negotiationWindow?: number) {
   await local.fundUsers(contracts, [CLIENT, FREELANCER, FREELANCER_B, SELLER]);
   const config: Config = { ...base, rpcUrl: local.rpcUrl, ...contracts, startBlock: 0n, confirmations: 0n };
 
-  async function node() {
-    const store = new MemoryStore();
-    await seed(store);
+  const databases: Db[] = [];
+  /** Backend baru dengan database kosong, atau dengan database yang sudah ada. */
+  async function node(db?: Db) {
+    const isNew = !db;
+    if (!db) databases.push((db = await openDb()));
+    const store = new Store(db);
+    if (isNew) await seed(store);
     const chain = new Chain(config);
     const app = await buildApp(config, store, chain);
     const indexer = new Indexer(chain, store, config);
@@ -60,7 +65,7 @@ export async function setup(port: number, negotiationWindow?: number) {
       if (type) headers["content-type"] = type;
       return app.inject({ method, url, payload, headers });
     }
-    return { store, app, indexer, keeper, logs, siwe, verify, call };
+    return { db, store, app, indexer, keeper, logs, siwe, verify, call };
   }
 
   const api = await node();
@@ -105,6 +110,7 @@ export async function setup(port: number, negotiationWindow?: number) {
   }
   const close = async () => {
     await api.app.close();
+    for (const db of databases) await db.close();
     local.child.kill();
   };
   return { ...local, ...contracts, config, node, api, send, sendOption, create, active, covered, order, close };

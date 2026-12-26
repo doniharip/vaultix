@@ -13,13 +13,17 @@
     "test": "node --test test/*.test.ts"
   },
   "dependencies": {
+    "@electric-sql/pglite": "^0.6.4",
     "@fastify/cookie": "^11.1.6",
     "@fastify/rate-limit": "^11.3.1",
     "fastify": "^5.12.10",
+    "pg": "^8.23.1",
     "viem": "^2.58.15"
   },
   "devDependencies": {
+    "@electric-sql/pglite-socket": "^0.3.5",
     "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
     "typescript": "^7.1.2"
   }
 }

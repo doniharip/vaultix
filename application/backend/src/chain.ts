@@ -1,4 +1,4 @@
-import { createPublicClient, defineChain, http, type Address, type PublicClient } from "viem";
+import { BlockNotFoundError, createPublicClient, defineChain, http, type Address, type PublicClient } from "viem";
 import { escrowAbi, optionsAbi } from "./abi.ts";
 import type { Config } from "./config.ts";
 import { OPTION_STATUS, STATUS, type Option, type Order } from "./types.ts";
@@ -32,6 +32,14 @@ export class Chain {
     return Number((await this.client.getBlock({ blockTag: "latest" })).timestamp);
   }
 
+  /** Undefined jika node belum punya blok itu. */
+  async blockHash(blockNumber: bigint) {
+    return this.client.getBlock({ blockNumber }).then((b) => b.hash, (error) => {
+      if (error instanceof BlockNotFoundError) return undefined;
+      throw error;
+    });
+  }
+
   arbiter() {
     return this.client.readContract({ address: this.escrow, abi: escrowAbi, functionName: "arbiter" });
   }
@@ -57,13 +65,12 @@ export class Chain {
     return [...orders, ...options].sort((a, b) => Number(a.blockNumber - b.blockNumber) || a.logIndex - b.logIndex);
   }
 
-  async order(id: number, blockNumber?: bigint): Promise<Order> {
+  async order(id: number): Promise<Order> {
     const o = await this.client.readContract({
       address: this.escrow,
       abi: escrowAbi,
       functionName: "getOrder",
       args: [BigInt(id)],
-      blockNumber,
     });
     return {
       id,
@@ -84,13 +91,12 @@ export class Chain {
     };
   }
 
-  async option(id: number, blockNumber?: bigint): Promise<Option> {
+  async option(id: number): Promise<Option> {
     const o = await this.client.readContract({
       address: this.options,
       abi: optionsAbi,
       functionName: "getOption",
       args: [BigInt(id)],
-      blockNumber,
     });
     return {
       id,

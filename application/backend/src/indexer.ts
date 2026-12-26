@@ -24,14 +24,20 @@ const OPTION_EVENTS = new Set([
   "ExpiryExtended",
 ]);
 
+interface Options {
+  startBlock: bigint;
+  confirmations: bigint;
+  local: boolean;
+}
+
 /** Menyalin event kontrak ke penyimpanan. Aman diulang karena setiap event punya kunci unik. */
 export class Indexer {
   private running = false;
   private chain: Chain;
   private store: Store;
-  private options: { startBlock: bigint; confirmations: bigint };
+  private options: Options;
 
-  constructor(chain: Chain, store: Store, options: { startBlock: bigint; confirmations: bigint }) {
+  constructor(chain: Chain, store: Store, options: Options) {
     this.chain = chain;
     this.store = store;
     this.options = options;
@@ -42,11 +48,16 @@ export class Indexer {
     this.running = true;
     try {
       const head = (await this.chain.head()) - this.options.confirmations;
-      let from = (await this.store.getNextBlock()) ?? this.options.startBlock;
-      if (from > head + 1n + this.options.confirmations) {
-        // Blockchain lokal dimulai ulang, jadi salinan lama tidak berlaku lagi.
-        await this.store.resetChain();
-        from = this.options.startBlock;
+      const cursor = await this.store.getCursor();
+      let from = cursor ? cursor.block + 1n : this.options.startBlock;
+      if (cursor) {
+        const hash = await this.chain.blockHash(cursor.block);
+        // Node publik bisa sesaat tertinggal. Hanya blockchain lokal yang benar-benar bisa mundur.
+        if (!hash && !this.options.local) return;
+        if (hash !== cursor.hash) {
+          await this.store.resetChain();
+          from = this.options.startBlock;
+        }
       }
       while (from <= head) {
         const to = from + CHUNK - 1n < head ? from + CHUNK - 1n : head;
@@ -74,13 +85,17 @@ export class Indexer {
       });
     }
     const ids = [...new Set(events.map((e) => e.orderId))];
-    const orders = await Promise.all(ids.map((id) => this.chain.order(id, to)));
+    // Dibaca di blok terbaru, karena node publik tidak menyimpan keadaan blok lama.
+    const orders = await Promise.all(ids.map((id) => this.chain.order(id)));
     const optionIds = [...new Set(events.filter((e) => OPTION_EVENTS.has(e.name)).map((e) => e.orderId))];
-    const options = await Promise.all(optionIds.map((id) => this.chain.option(id, to)));
+    const options = await Promise.all(optionIds.map((id) => this.chain.option(id)));
     const byId = new Map(orders.map((o) => [o.id, o]));
     const optionById = new Map(options.map((o) => [o.id, o]));
-    const fresh = await this.store.applyBlocks(orders, options, events, to + 1n);
-    for (const event of fresh) await this.notify(event, byId.get(event.orderId)!, optionById.get(event.orderId));
+    const hash = await this.chain.blockHash(to);
+    if (!hash) throw new Error(`Block ${to} is not available yet`);
+    // Notifikasi lebih dulu dan aman diulang, jadi tidak ada yang hilang jika backend mati di antara keduanya.
+    for (const event of events) await this.notify(event, byId.get(event.orderId)!, optionById.get(event.orderId));
+    await this.store.applyBlocks(orders, options, events, { block: to, hash });
   }
 
   private async notify(event: ChainEvent, order: Order, option?: Option) {

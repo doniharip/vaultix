@@ -188,7 +188,7 @@ export async function buildApp(config: Config, store: Store, chain: Chain, logge
   }));
 
   /** Blok terakhir yang sudah disalin. Website menunggu ini setelah transaksi, supaya tampilannya sudah terbaru. */
-  app.get("/status", async () => ({ block: Number((await store.getNextBlock()) ?? 0n) - 1 }));
+  app.get("/status", async () => ({ block: Number((await store.getCursor())?.block ?? -1n) }));
 
   app.get<{ Querystring: { category?: string } }>("/freelancers", async (request) => {
     const orders = await store.listOrders();
@@ -242,8 +242,7 @@ export async function buildApp(config: Config, store: Store, chain: Chain, logge
       if (!valid) throw fail;
 
       const wallet = getAddress(fields.address);
-      if (!(await store.getUser(wallet)))
-        await store.saveUser({ wallet, name: "", bio: "", isFreelancer: false, isSeller: false, skills: [], portfolio: "", contact: { whatsapp: "", other: "" } });
+      await store.addUser(wallet);
       const token = randomBytes(32).toString("hex");
       await store.addSession(token, wallet, Date.now() + SESSION_MS);
       reply.setCookie(COOKIE, token, {
@@ -524,7 +523,7 @@ export async function buildApp(config: Config, store: Store, chain: Chain, logge
 
   // ---------------------------------------------------------- Notifikasi
 
-  app.get("/notifications", async (request) => (await store.listNotifications(await auth(request))).slice(0, 50));
+  app.get("/notifications", async (request) => store.listNotifications(await auth(request)));
 
   app.patch<{ Params: { id: string } }>("/notifications/:id", async (request) => {
     if (!(await store.readNotification(await auth(request), request.params.id)))
