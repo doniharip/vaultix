@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Contracts } from "@/components/contracts";
 import { Hero } from "@/components/hero";
 import { Headline, Reveal } from "@/components/reveal";
 import { Simulation } from "@/components/simulation";
@@ -124,6 +125,8 @@ export default function Landing() {
         <h2 data-reveal=""><Headline light="Watch a deal" bold="before you try one" /></h2>
         <div data-reveal=""><Simulation /></div>
       </section>
+
+      <Contracts />
 
       <section className="finish">
         <p className="tagline-static" data-reveal=""><Headline light="Now play" bold="every side." /></p>
