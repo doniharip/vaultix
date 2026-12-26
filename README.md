@@ -4,7 +4,7 @@ Escrow for Indonesian freelancers who are paid in USDC, with an option to lock t
 
 The client's payment is locked in a smart contract until the work is settled. If the freelancer wants protection from a falling rate, a third user, the option seller, locks rupiah for them in return for a premium.
 
-> **Status: the contracts are on the Base Sepolia testnet, the website is not hosted yet.** The contracts have not been audited and only use mock tokens. Do not use this with real money.
+> **Status: the contracts are on the Base Sepolia testnet, the website can be hosted for free, see [HOSTING.md](HOSTING.md).** The contracts have not been audited and only use mock tokens. Do not use this with real money.
 
 ## How it works
 
@@ -37,6 +37,7 @@ Stop `npm run dev` before running `npm run setup` again, because Windows locks f
 
 - <http://localhost:3000> is the landing page, with an animated walkthrough of five deals.
 - <http://localhost:3000/demo> is the role demo. Choose freelancer, client, option seller or arbiter and do only the tasks of that role. It is a simulation in the browser, so it needs no wallet, backend or blockchain.
+- <http://localhost:3000/docs> explains orders, disputes, rate options, the contracts, the SDK, the MCP server and the API.
 - <http://localhost:3000/app> is the full app that uses the contracts. It starts empty and only shows people who connected their own MetaMask and saved a profile.
 
 MetaMask adds the local network when you connect, and the app gives you free test ETH, USDC and rupiah. To play both sides of an order, use two MetaMask accounts in two browser profiles.
@@ -76,6 +77,28 @@ To run the app on your computer with these contracts, use `npm run dev:testnet` 
 
 To host it, follow [HOSTING.md](HOSTING.md), in Indonesian. It uses one Vercel project for the website and the backend, and Neon for PostgreSQL. There the backend has no process that keeps running: it reads new blocks when someone opens the site, and once a day. Locally the backend runs PostgreSQL inside Node.js with [PGlite](https://pglite.dev), so there is nothing to install. The tables are created automatically. Once the backend is on the testnet, the homepage lists the contract addresses with links to BaseScan. If you use your own RPC, set `NEXT_PUBLIC_RPC_URL` for the website before it is built.
 
+## Build on it
+
+**SDK.** `application/sdk` is a TypeScript package that reads orders, calculates payouts and sends transactions with your own wallet. The website build packs it, so it installs from the site:
+
+```sh
+npm install viem https://<your site>/vaultix-sdk-0.1.0.tgz
+```
+
+```ts
+import { Vaultix } from "vaultix-sdk";
+
+const vaultix = new Vaultix(); // Base Sepolia
+const order = await vaultix.getOrder(1);
+if (order) console.log(order.status, await vaultix.getNextSteps(order));
+```
+
+**MCP server.** AI assistants can use Vaultix at `/mcp`. It reads public data, calculates payouts and prepares unsigned transactions. It has no keys, so only your wallet can sign.
+
+```sh
+claude mcp add --transport http vaultix https://<your site>/mcp
+```
+
 ## Test
 
 ```sh
@@ -85,6 +108,7 @@ npm test
 
 - **Contracts:** unit, time limit, fuzz, invariant and reentrancy tests
 - **Backend:** API tests, plus full order and option flows run against Anvil
+- **SDK:** payout, rate and time limit rules, plus full flows against Anvil and the API
 
 ## Structure
 
@@ -92,9 +116,10 @@ npm test
 |---|---|
 | `application/contracts` | `VaultixEscrow`, `VaultixOptions`, the mock tokens, tests and the deploy script |
 | `application/backend` | Fastify API, event indexer and the keeper that enforces time limits |
-| `application/web` | Next.js landing page (`/`), role demo (`/demo`) and the app (`/app`) |
+| `application/web` | Next.js landing page (`/`), role demo (`/demo`) and the docs (`/docs`), the MCP server (`/mcp`) and the app (`/app`) |
+| `application/sdk` | `vaultix-sdk`, the TypeScript package that the MCP server uses too |
 
-After changing a contract, run `npm run build:contracts` to update the ABI in the backend and website.
+After changing a contract, run `npm run build:contracts` to update the ABI in the backend, website and SDK.
 
 ## Limitations
 
