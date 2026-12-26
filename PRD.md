@@ -289,9 +289,9 @@ Blockchain tetap menjadi sumber kebenaran untuk uang dan status. Backend tidak m
 | Rating | Hanya untuk freelancer |
 | Bukti | Hasil kerja dan alasan penolakan, hanya untuk kedua pihak dan arbiter |
 | Notifikasi | Tambah permintaan opsi, opsi aktif, opsi hampir habis, dan permintaan perpanjangan |
-| Kurs | Angka informasi untuk website. Di demo bisa diubah manual, dan tidak pernah dipakai kontrak |
+| Kurs | Angka informasi untuk website. Di demo lokal diubah manual, di testnet diambil dari kurs harian USD. Tidak pernah dipakai kontrak |
 
-API daftar freelancer: `GET /freelancers`. API opsi dan kurs: `GET /options` (permintaan terbuka untuk penjual), `GET /options/mine`, dan `GET /rate`. Penjual hanya melihat nilai, kurs, premi, tenggat, dan rating freelancer, bukan isi kesepakatan.
+API daftar freelancer: `GET /freelancers`. API opsi dan kurs: `GET /options` (permintaan terbuka untuk penjual), `GET /options/mine`, dan `GET /rate`. `GET /status` memberi tahu blok terakhir yang sudah disalin backend. Penjual hanya melihat nilai, kurs, premi, tenggat, dan rating freelancer, bukan isi kesepakatan.
 
 Data demo tetap di memori. Database PostgreSQL menyusul.
 
@@ -310,7 +310,13 @@ Berbahasa Inggris dan mengikuti `ui.md`. Istilah yang dipakai: *freelancer*, *cl
 | Penjual opsi | Siapkan rupiah, terima atau lewati permintaan, tunggu pekerjaan selesai, lihat arah kurs |
 | Arbiter | Buka sengketa, baca kedua pihak, bagi dana |
 
-**Aplikasi (`/app`):** memakai kontrak sungguhan.
+**Aplikasi (`/app`):** aplikasi utuh yang memakai kontrak sungguhan. Di testnet penggunanya orang asli dengan MetaMask sendiri, tanpa data contoh dan tanpa peran demo.
+
+- **Jaringan:** Testnet (Base Sepolia) aktif. Mainnet terlihat tapi terkunci sampai kontraknya di-deploy.
+- **MetaMask:** tautan pemasangan, pindah atau tambah jaringan otomatis, status setiap langkah, dan pesan jelas saat ditolak atau ETH kurang.
+- **Pengguna baru:** panduan empat langkah, yaitu hubungkan wallet, ambil ETH uji coba, ambil token uji coba, dan isi profil.
+- **Bukti:** setiap transaksi, wallet, dan kontrak ditautkan ke BaseScan.
+- **Kurs pasar:** kurs harian USD dari Bank Sentral Eropa lewat Frankfurter, hanya untuk tampilan.
 
 | Halaman `/app` | Isi |
 |---|---|

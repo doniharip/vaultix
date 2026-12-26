@@ -37,11 +37,25 @@ Stop `npm run dev` before running `npm run setup` again, because Windows locks f
 
 - <http://localhost:3000> is the landing page, with an animated walkthrough of five deals.
 - <http://localhost:3000/demo> is the role demo. Choose freelancer, client, option seller or arbiter and do only the tasks of that role. It is a simulation in the browser, so it needs no wallet, backend or blockchain.
-- <http://localhost:3000/app> is the app that uses the contracts. Pick a role and choose **Enter demo**. You do not need MetaMask.
+- <http://localhost:3000/app> is the full app that uses the contracts. On the local chain you can pick a role and choose **Enter demo**, without MetaMask.
 
-On the Options page of the app you can change the displayed market rate to try both outcomes.
+On the Options page of the app you can change the displayed market rate to try both outcomes. This only works on the local chain.
 
 The demo wallets come from Anvil and their private keys are public, so never send real assets to them. In the local demo the arbiter can decide a dispute right away. The testnet deploy script gives both sides 48 hours to negotiate first.
+
+## Networks
+
+The app follows the chain of the backend, so the same code runs in both places.
+
+| | Local (`npm run dev`) | Base Sepolia testnet |
+|---|---|---|
+| Accounts | Sample profiles, or MetaMask | Real people with their own MetaMask |
+| Market rate | Changed by hand | Daily USD rate from the European Central Bank, through [Frankfurter](https://frankfurter.dev) |
+| Proof | Transaction hashes | Links to BaseScan for every transaction, wallet and contract |
+
+Mainnet is visible in the app but locked, because no contract is deployed there. The testnet contracts are not deployed yet either.
+
+For the testnet, fill in `application/backend/.env.example`. The website reads `BACKEND_URL` and, if you use your own RPC, `NEXT_PUBLIC_RPC_URL` when it is built.
 
 ## Test
 
