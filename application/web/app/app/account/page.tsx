@@ -6,14 +6,14 @@ import { formatEther } from "viem";
 import { rupiah, usdc } from "@/lib/format";
 import { ChainLink, Copy, onSubmit, RequireLogin, useAction, usePoll } from "@/lib/ui";
 import { useWallet } from "@/lib/wallet";
-import { FAUCETS } from "../start";
+import { GasSource } from "../start";
 
 export default function AccountPage() {
   return <RequireLogin><Account /></RequireLogin>;
 }
 
 function Account() {
-  const { me, config, balance, faucet, refreshMe, explorer, network } = useWallet();
+  const { me, config, balance, faucet, refreshMe, explorer } = useWallet();
   const wallet = usePoll(balance, me!.wallet);
   const inbox = usePoll(() => api<Notification[]>("/notifications"), me!.wallet);
   const token = useAction();
@@ -50,7 +50,7 @@ function Account() {
           <dt>USDC</dt><dd>{wallet.data === null ? "…" : usdc(wallet.data.usdc)}</dd>
           <dt>Rupiah</dt><dd>{wallet.data === null ? "…" : rupiah(wallet.data.rupiah)}</dd>
         </dl>
-        {wallet.data?.eth === 0n && explorer && <p className="warn">You need a little ETH before anything else. Get it for free from a <a href={FAUCETS} target="_blank" rel="noreferrer">{network} faucet</a>.</p>}
+        {wallet.data?.eth === 0n && <div className="warn">You need a little ETH before anything else. <GasSource /></div>}
         <div className="buttons">
           <Copy value={me!.wallet} label="Copy my address" />
           <button className="cta" disabled={token.busy} onClick={() => token.run(async () => { await faucet("token"); await wallet.refresh(); return "10,000 MockUSDC received."; })}>

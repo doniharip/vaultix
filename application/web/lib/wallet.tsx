@@ -13,13 +13,11 @@ import {
   type Abi,
   InsufficientFundsError,
   UserRejectedRequestError,
-  type Account,
   type Address,
   type Chain,
   type EIP1193Provider,
   type Hex,
 } from "viem";
-import { mnemonicToAccount } from "viem/accounts";
 import { baseSepolia } from "viem/chains";
 import { createSiweMessage } from "viem/siwe";
 import { escrowAbi, idrAbi, optionsAbi, usdcAbi } from "./abi";
@@ -31,21 +29,10 @@ declare global {
   }
 }
 
-/** Anvil's public wallets. Only offered while the backend runs on the local chain 31337. */
+/** The chain that npm run dev starts on this computer. */
 const LOCAL_CHAIN = 31337;
-const ANVIL_MNEMONIC = "test test test test test test test test test test test junk";
-export const DEMO_WALLETS = [
-  { index: 3, label: "Demo Client" },
-  { index: 4, label: "Demo Freelancer A" },
-  { index: 5, label: "Demo Freelancer B" },
-  { index: 6, label: "Demo Freelancer C" },
-  { index: 8, label: "Demo Option Seller" },
-  { index: 1, label: "Arbiter" },
-  { index: 7, label: "New user" },
-];
 /** Token errors surface through our contracts, so they have to be decoded there as well. */
 const TOKEN_ERRORS = usdcAbi.filter((item) => item.type === "error");
-const STORAGE = "vaultix-demo-wallet";
 
 const ERRORS: Record<string, string> = {
   InvalidStatus: "The order has changed. Reload the page.",
@@ -91,8 +78,8 @@ export function errorText(error: unknown) {
 }
 
 interface Signer {
-  account: Account | Address;
-  provider?: EIP1193Provider;
+  account: Address;
+  provider: EIP1193Provider;
 }
 
 const chainOf = async (provider: EIP1193Provider) => Number(await provider.request({ method: "eth_chainId" }));
@@ -119,14 +106,7 @@ function useWalletState() {
         setConfig(loaded);
         const user = await api<Me>("/me").catch(() => null);
         if (!user) return;
-        const demo = sessionStorage.getItem(STORAGE);
-        if (demo && loaded.chainId === LOCAL_CHAIN) {
-          const account = mnemonicToAccount(ANVIL_MNEMONIC, { addressIndex: Number(demo) });
-          if (account.address === user.wallet) {
-            setSigner({ account });
-            setMe(user);
-          }
-        } else if (window.ethereum) {
+        if (window.ethereum) {
           const [address] = await window.ethereum.request({ method: "eth_accounts" });
           if (address && getAddress(address) === user.wallet) {
             setWalletChain(await chainOf(window.ethereum));
@@ -148,7 +128,7 @@ function useWalletState() {
     if (config.chainId === baseSepolia.id) return own ? { ...baseSepolia, rpcUrls: { default: { http: [own] } } } : baseSepolia;
     return defineChain({
       id: config.chainId,
-      name: config.chainId === LOCAL_CHAIN ? "Anvil Local" : `Chain ${config.chainId}`,
+      name: config.chainId === LOCAL_CHAIN ? "Vaultix Local" : `Chain ${config.chainId}`,
       nativeCurrency: { name: "Ether", symbol: "ETH", decimals: 18 },
       rpcUrls: { default: { http: [own ?? "http://127.0.0.1:8545"] } },
     });
@@ -160,7 +140,6 @@ function useWalletState() {
 
   const logout = useCallback(async () => {
     await api("/auth/logout", { method: "POST" }).catch(() => null);
-    sessionStorage.removeItem(STORAGE);
     setMe(null);
     setSigner(null);
   }, []);
@@ -206,26 +185,20 @@ function useWalletState() {
     }
   }
 
-  const login = (demoIndex?: number) => phased(() => signIn(demoIndex));
-  const switchNetwork = () => phased(() => useNetwork(signer!.provider!));
+  const login = () => phased(signIn);
+  const switchNetwork = () => phased(() => useNetwork(signer!.provider));
 
-  async function signIn(demoIndex?: number) {
+  async function signIn() {
     if (!config || !chain) throw new Error("The backend is not ready yet");
-    let next: Signer;
-    if (demoIndex !== undefined && config.chainId === LOCAL_CHAIN) {
-      next = { account: mnemonicToAccount(ANVIL_MNEMONIC, { addressIndex: demoIndex }) };
-    } else {
-      if (!window.ethereum) throw new Error("MetaMask was not found in this browser. Install it, then reload this page.");
-      setPhase("Choose an account in your wallet…");
-      const [address] = await window.ethereum.request({ method: "eth_requestAccounts" });
-      if (!address) throw new Error("No wallet account was selected");
-      next = { account: getAddress(address), provider: window.ethereum };
-      await useNetwork(window.ethereum);
-    }
-    const address = typeof next.account === "string" ? next.account : next.account.address;
+    if (!window.ethereum) throw new Error("MetaMask was not found in this browser. Install it, then reload this page.");
+    setPhase("Choose an account in your wallet…");
+    const [selected] = await window.ethereum.request({ method: "eth_requestAccounts" });
+    if (!selected) throw new Error("No wallet account was selected");
+    const next: Signer = { account: getAddress(selected), provider: window.ethereum };
+    await useNetwork(next.provider);
     const { nonce } = await api<{ nonce: string }>("/auth/nonce", { method: "POST" });
     const message = createSiweMessage({
-      address,
+      address: next.account,
       chainId: config.chainId,
       domain: window.location.host,
       uri: window.location.origin,
@@ -233,12 +206,10 @@ function useWalletState() {
       nonce,
       statement: "Sign in to Vaultix. This signature does not move any funds.",
     });
-    const wallet = createWalletClient({ account: next.account, transport: next.provider ? custom(next.provider) : http(chain.rpcUrls.default.http[0]) });
-    if (next.provider) setPhase("Sign the message in your wallet. It is free…");
+    const wallet = createWalletClient({ account: next.account, transport: custom(next.provider) });
+    setPhase("Sign the message in your wallet. It is free…");
     const signature = await wallet.signMessage({ account: next.account, message });
     await api("/auth/verify", { json: { message, signature } });
-    if (demoIndex !== undefined) sessionStorage.setItem(STORAGE, String(demoIndex));
-    else sessionStorage.removeItem(STORAGE);
     setSigner(next);
     await refreshMe();
   }
@@ -247,10 +218,8 @@ function useWalletState() {
 
   async function transact(address: Address, abi: Abi, functionName: string, args: unknown[]): Promise<Hex> {
     if (!signer || !chain || !reader) throw new Error("Connect a wallet first");
-    if (signer.provider) {
-      await useNetwork(signer.provider);
-      if ((await reader.getBalance({ address: signer.account as Address })) === 0n) throw new Error(NO_GAS);
-    }
+    await useNetwork(signer.provider);
+    if ((await reader.getBalance({ address: signer.account })) === 0n) throw new Error(NO_GAS);
     // Simulate first, so errors show up before the user pays for gas.
     const { request } = await reader.simulateContract({
       account: signer.account,
@@ -262,9 +231,9 @@ function useWalletState() {
     const wallet = createWalletClient({
       account: signer.account,
       chain: chain as Chain,
-      transport: signer.provider ? custom(signer.provider) : http(),
+      transport: custom(signer.provider),
     });
-    if (signer.provider) setPhase(functionName === "approve" ? "Allow the exact amount in your wallet…" : "Confirm the transaction in your wallet…");
+    setPhase(functionName === "approve" ? "Allow the exact amount in your wallet…" : "Confirm the transaction in your wallet…");
     const hash = await wallet.writeContract(request);
     setPhase("Waiting for the blockchain…");
     const receipt = await reader.waitForTransactionReceipt({ hash });
@@ -293,6 +262,12 @@ function useWalletState() {
     return { eth, usdc, rupiah };
   }
 
+  /** Works on the local chain only. A public network has no such command. */
+  async function localGas() {
+    await reader!.request({ method: "anvil_setBalance", params: [me!.wallet, "0xde0b6b3a7640000"] } as never);
+    return "1 test ETH received.";
+  }
+
   /** Approves only the amount needed, never an unlimited one. */
   async function approve(token: "token" | "rupiah", spender: "escrow" | "options", amount: bigint) {
     const allowance = await reader!.readContract({
@@ -308,14 +283,13 @@ function useWalletState() {
     reader!.readContract({ address: config!.escrow, abi: escrowAbi, functionName: "getOrder", args: [BigInt(id)] });
 
   return {
-    // Without the config the mode is unknown, so nothing may offer a demo role or a wallet yet.
+    // Without the config the network is unknown, so nothing may offer to connect yet.
     config, me, ready: ready && config !== null, error, isLocal: config?.chainId === LOCAL_CHAIN,
     phase, hasWallet, network: chain?.name ?? "",
     /** Block explorer for the public network. A local chain has none. */
     explorer: (chain as Chain | null)?.blockExplorers?.default.url ?? null,
-    usesProvider: !!signer?.provider,
-    wrongNetwork: !!signer?.provider && !!chain && walletChain !== null && walletChain !== chain.id,
-    switchNetwork,
+    wrongNetwork: !!signer && !!chain && walletChain !== null && walletChain !== chain.id,
+    switchNetwork, localGas,
     login, logout, refreshMe, send, sendOption, faucet, balance, approve, chainOrder,
   };
 }

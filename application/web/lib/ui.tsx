@@ -53,9 +53,9 @@ export function usePoll<T>(load: () => Promise<T>, key: string, ms = 4_000) {
 }
 
 export function RequireLogin({ children }: { children: ReactNode }) {
-  const { me, ready, isLocal } = useWallet();
+  const { me, ready } = useWallet();
   if (!ready) return <p>Loading…</p>;
-  if (!me) return <p>{isLocal ? "You are signed out. Pick a role above and choose Enter demo to open this page." : "Connect a wallet above to open this page."}</p>;
+  if (!me) return <p>Connect your wallet above to open this page.</p>;
   return children;
 }
 

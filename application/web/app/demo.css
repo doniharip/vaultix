@@ -4,7 +4,6 @@
 .demo-nav .nav-links { flex-wrap: wrap; gap: 8px clamp(18px, 3vw, 44px); }
 .wallet { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 24px; padding: 16px 0; border-block: 1px solid var(--line); }
 .wallet p { margin-right: auto; font-weight: 300; }
-.demo .wallet select { width: auto; min-width: 190px; }
 
 .demo main { padding-top: clamp(40px, 6vw, 80px); }
 .demo h1 { font-size: clamp(34px, 5.2vw, 76px); line-height: 1.08; font-weight: 300; letter-spacing: -.03em; overflow-wrap: anywhere; margin-bottom: 24px; }
@@ -24,7 +23,6 @@
 .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 28px; width: 100%; }
 .compare p { margin: 0 !important; font-size: clamp(20px, 2vw, 30px); font-weight: 600; letter-spacing: -.02em; line-height: 1.2; overflow-wrap: anywhere; }
 .compare small { display: block; margin-bottom: 4px; font-size: 14px; font-weight: 400; letter-spacing: 0; color: var(--soft); }
-.rate form { grid-template-columns: 1fr auto; align-items: end; gap: 10px; max-width: 420px; }
 
 .list { margin-top: 24px; border-top: 1.5px solid rgba(255, 255, 255, .8); }
 section > .list { margin-top: 0; border-top: 0; }
@@ -87,7 +85,7 @@ img.evidence { max-width: 100%; max-height: 320px; display: block; border-radius
 .start li { counter-increment: step; color: var(--soft); }
 .start li h3::before { content: counter(step) ". "; }
 .start li h3 small { margin-left: 8px; font-size: 13px; font-weight: 500; }
-.start li p { margin-top: 6px; font-size: 15px; }
+.start li div { margin-top: 6px; font-size: 15px; }
 .start li.next { color: #fff; }
 .empty { margin-top: 24px; }
 .history { width: 100%; }
@@ -123,7 +121,6 @@ img.evidence { max-width: 100%; max-height: 320px; display: block; border-radius
   .wallet p { width: 100%; }
   .wallet .network { width: 100%; margin-right: 0; }
   .network button { flex: 1; }
-  .demo .wallet select { flex: 1 1 100%; }
   .demo dl { grid-template-columns: 1fr; gap: 2px; }
   .demo dd { margin-bottom: 12px; }
   .track li { font-size: 12px; }

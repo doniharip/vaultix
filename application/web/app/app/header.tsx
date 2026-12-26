@@ -2,17 +2,15 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
 import { Logo } from "@/components/logo";
 import { short } from "@/lib/format";
 import { useAction } from "@/lib/ui";
-import { DEMO_WALLETS, useWallet } from "@/lib/wallet";
+import { useWallet } from "@/lib/wallet";
 import { NetworkSwitch, WrongNetwork } from "./network";
 
 export function Header() {
-  const { me, ready, error, isLocal, hasWallet, login, logout } = useWallet();
+  const { me, ready, error, hasWallet, login, logout } = useWallet();
   const { busy, run, status } = useAction();
-  const [demo, setDemo] = useState(DEMO_WALLETS[0]!.index);
   const path = usePathname();
   const links = [
     ["/app", "Freelancers", true],
@@ -47,17 +45,9 @@ export function Header() {
           <p>{error ? "Not connected." : "Loading…"}</p>
         ) : (
           <>
-            <p>{isLocal ? "Pick a role to try. No wallet needed." : hasWallet ? "Connect your wallet to start." : "You need a wallet such as MetaMask."}</p>
-            {isLocal && (
-              <>
-                <select aria-label="Demo wallet" value={demo} onChange={(e) => setDemo(Number(e.target.value))}>
-                  {DEMO_WALLETS.map((w) => <option key={w.index} value={w.index}>{w.label}</option>)}
-                </select>
-                <button className="cta solid" onClick={() => run(() => login(demo))} disabled={busy}>Enter demo</button>
-              </>
-            )}
-            {hasWallet || isLocal
-              ? <button className={isLocal ? "cta" : "cta solid"} onClick={() => run(() => login())} disabled={busy}>Connect wallet</button>
+            <p>{hasWallet ? "Connect your wallet to start." : "You need a wallet such as MetaMask."}</p>
+            {hasWallet
+              ? <button className="cta solid" onClick={() => run(login)} disabled={busy}>Connect wallet</button>
               : <a className="cta solid" href="https://metamask.io/download" target="_blank" rel="noreferrer">Get MetaMask</a>}
           </>
         )}

@@ -17,8 +17,6 @@ export interface AppConfig {
   options: Address;
   /** Market rate in rupiah per 1 USDC, or null while it is unknown. For display only, the contracts never read it. */
   rate: number | null;
-  /** True in the local demo, where the displayed rate can be changed. */
-  demo: boolean;
 }
 export interface Profile {
   wallet: Address;

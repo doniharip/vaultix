@@ -5,10 +5,10 @@ import { ChainLink, useAction } from "@/lib/ui";
 
 /** Mainnet stays visible but locked, because no contract has been deployed there. */
 export function NetworkSwitch() {
-  const { isLocal, network } = useWallet();
+  const { network } = useWallet();
   return (
     <div className="network" role="group" aria-label="Network">
-      <button aria-pressed="true">{isLocal ? "Local test" : "Testnet"}{network && <small>{network}</small>}</button>
+      <button aria-pressed="true">Testnet{network && <small>{network}</small>}</button>
       <button aria-pressed="false" disabled>Mainnet<small>Coming soon</small></button>
     </div>
   );
