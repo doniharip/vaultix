@@ -35,7 +35,7 @@ function Create() {
         await publish(wallet, agreement);
       } finally {
         // If the transaction fails, the agreement stays available as a draft on the Orders page.
-        router.push("/demo/orders");
+        router.push("/app/orders");
       }
     });
 

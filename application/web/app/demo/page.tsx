@@ -1,44 +1,24 @@
-"use client";
-
 import Link from "next/link";
-import { useState } from "react";
-import { api, type Freelancer } from "@/lib/api";
-import { usdc } from "@/lib/format";
-import { usePoll } from "@/lib/ui";
-import { useWallet } from "@/lib/wallet";
+import { ROLES } from "@/lib/play";
 
-export default function FreelancersPage() {
-  const { config } = useWallet();
-  const [category, setCategory] = useState("");
-  const { data, error } = usePoll(() => api<Freelancer[]>(`/freelancers${category ? `?category=${encodeURIComponent(category)}` : ""}`), category, 10_000);
+export default function DemoPage() {
   return (
     <>
-      <h1>Find a <strong>freelancer</strong></h1>
-      <label className="filter">
-        Skill
-        <select value={category} onChange={(e) => setCategory(e.target.value)}>
-          <option value="">All skills</option>
-          {config?.categories.map((g) => <option key={g}>{g}</option>)}
-        </select>
-      </label>
-      {error && <p className="bad">{error}</p>}
-      {data?.length === 0 && <p>No freelancers with this skill yet.</p>}
+      <h1>Choose <strong>your side</strong></h1>
+      <p className="lead">You only do the tasks of the role you choose. Everyone else in the deal acts on their own.</p>
       <div className="list">
-        {data?.map((freelancer) => (
-          <article className="item" key={freelancer.wallet}>
+        {Object.entries(ROLES).map(([id, { name, text, steps }]) => (
+          <article className="item" key={id}>
             <div>
-              <h2><Link href={`/demo/freelancers/${freelancer.wallet}`}>{freelancer.name}</Link></h2>
-              <p>{freelancer.skills.map((k) => `${k.skill} (${k.detail})`).join(", ")}</p>
-              <p className="muted">
-                {freelancer.stats.completed} completed · {freelancer.stats.refunded} refunded · {freelancer.stats.disputed} disputed · {usdc(freelancer.stats.volume)} completed volume
-              </p>
+              <h2>{name}</h2>
+              <p>{text}</p>
+              <p className="muted">{steps.length - 1} steps</p>
             </div>
-            <p className="figure">
-              {freelancer.stats.rating === null ? <small>No ratings yet</small> : <>{freelancer.stats.rating.toFixed(1)}<small>{freelancer.stats.ratingCount} {freelancer.stats.ratingCount === 1 ? "rating" : "ratings"}</small></>}
-            </p>
+            <Link href={`/demo/${id}`} className="cta solid" aria-label={`Start as ${name}`}>Start</Link>
           </article>
         ))}
       </div>
+      <p className="muted real">Want to use the real contracts? <Link href="/app">Open the app</Link>. For now it only runs on a local test blockchain.</p>
     </>
   );
 }

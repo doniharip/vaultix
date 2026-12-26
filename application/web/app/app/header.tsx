@@ -14,22 +14,22 @@ export function Header() {
   const [demo, setDemo] = useState(DEMO_WALLETS[0]!.index);
   const path = usePathname();
   const links = [
-    ["/demo", "Freelancers", true],
-    ["/demo/orders", "Orders", me],
-    ["/demo/new", "New order", me?.isFreelancer],
-    ["/demo/options", "Options", me && !me.isArbiter],
-    ["/demo/arbiter", "Disputes", me?.isArbiter],
-    ["/demo/account", "Account", me],
+    ["/app", "Freelancers", true],
+    ["/app/orders", "Orders", me],
+    ["/app/new", "New order", me?.isFreelancer],
+    ["/app/options", "Options", me && !me.isArbiter],
+    ["/app/arbiter", "Disputes", me?.isArbiter],
+    ["/app/account", "Account", me],
   ] as const;
   return (
     <>
       <header className="demo-nav">
         <Logo />
-        <nav aria-label="Demo">
+        <nav aria-label="App">
           <ul className="nav-links">
             {links.filter(([, , show]) => show).map(([href, label]) => (
               <li key={href}>
-                <Link href={href} aria-current={path === href || (href !== "/demo" && path.startsWith(`${href}/`)) ? "page" : undefined}>{label}</Link>
+                <Link href={href} aria-current={path === href || (href !== "/app" && path.startsWith(`${href}/`)) ? "page" : undefined}>{label}</Link>
               </li>
             ))}
           </ul>

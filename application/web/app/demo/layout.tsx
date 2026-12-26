@@ -1,23 +1,24 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { WalletProvider } from "@/lib/wallet";
-import { Header } from "./header";
-import { Tutorial } from "./tutorial";
-import "./demo.css";
+import { Logo } from "@/components/logo";
+import { RoleNav } from "./nav";
+import "../demo.css";
+import "./play.css";
 
 export const metadata: Metadata = {
   title: "Vaultix Demo",
-  description: "Try the Vaultix escrow as a client, a freelancer, an option seller or the arbiter, with test tokens.",
+  description: "Try a Vaultix deal as a freelancer, a client, an option seller or the arbiter. No wallet needed.",
 };
 
 export default function DemoLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="demo">
-      <WalletProvider>
-        <Header />
-        <main>{children}</main>
-        <Tutorial />
-      </WalletProvider>
+    <div className="demo play">
+      <header className="demo-nav">
+        <Logo />
+        <RoleNav />
+      </header>
+      <p className="notice">This is a simulation. It needs no wallet, uses no real money, and saves nothing.</p>
+      <main>{children}</main>
     </div>
   );
 }

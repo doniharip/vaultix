@@ -22,7 +22,7 @@ function Disputes() {
         {data?.map((o) => (
           <article className="item" key={o.id}>
             <div>
-              <h2><Link href={`/demo/orders/${o.id}`}>#{o.id} {o.category}: {o.deliverable}</Link></h2>
+              <h2><Link href={`/app/orders/${o.id}`}>#{o.id} {o.category}: {o.deliverable}</Link></h2>
               <p>{o.freelancerName} and {o.clientName} · {usdc(o.price)}</p>
               <p className="muted">
                 Can be decided from {time(o.disputedAt + config!.negotiationWindow)} to {time(o.disputedAt + config!.negotiationWindow + 7 * 86_400)}

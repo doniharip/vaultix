@@ -1,0 +1,50 @@
+/* Role demo. The parts it shares with the app are in demo.css. */
+.notice { margin-top: 24px; padding: 14px 0; border-block: 1px solid var(--line); font-weight: 300; }
+.real { margin-top: 32px; }
+.play .track { max-width: 860px; margin-bottom: 0; }
+.play-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 0 clamp(32px, 5vw, 88px); align-items: start; }
+.task { scroll-margin-top: 24px; }
+.task:focus { outline: none; }
+.play section > p { max-width: 44em; }
+.play form .full { grid-column: 1 / -1; }
+.again { margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--line); }
+
+.latest { margin-top: 40px; padding: 18px 20px; border-radius: 6px; background: rgba(255, 255, 255, .09); }
+.latest h2 { font-size: 16px; }
+.latest ul, .log { list-style: none; }
+.latest li { display: grid; grid-template-columns: 60px 1fr; gap: 12px; margin-top: 10px; animation: happened .5s ease backwards; animation-delay: calc(var(--i) * .45s); }
+.latest li .muted { line-height: 1.85; }
+@keyframes happened { from { opacity: 0; transform: translateY(6px); } }
+
+.address { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; width: 100%; }
+.address label { flex: 1 1 280px; width: auto; }
+.play fieldset.choices, .play .rates-field { gap: 12px; width: 100%; }
+.play legend { padding: 0; margin-bottom: 12px; font-size: 14px; font-weight: 500; }
+.demo .rates-field > .buttons { display: flex; }
+.rates-field label { max-width: 280px; }
+.cta[aria-pressed="true"] { background: #fff; color: #000; font-weight: 500; }
+.compare .best { font-weight: 700; }
+.compare p:not(.best) { color: var(--soft); }
+.compare em { display: block; margin-top: 6px; font-size: 13px; font-style: normal; font-weight: 500; letter-spacing: 0; color: #8fe3b4; }
+.request { align-items: flex-start; }
+.request .buttons { flex: none; }
+
+.money { width: 100%; border-collapse: collapse; }
+.money tr { border-bottom: 1px solid var(--line); }
+.money th { padding: 12px 12px 12px 0; text-align: left; vertical-align: top; font-weight: 400; color: var(--soft); }
+.money .mine th { color: #fff; font-weight: 600; }
+.money td { padding: 12px 0; text-align: right; font-variant-numeric: tabular-nums; }
+.money td > span { display: block; }
+.money small { display: block; font-size: 13px; line-height: 1.4; }
+.money .none { color: var(--soft); }
+.log { width: 100%; }
+.log li { padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+.log li > span { display: block; }
+.log code, .play aside code { font-family: ui-monospace, Consolas, monospace; font-size: 13px; }
+.play aside > p { margin-top: 32px; }
+
+@media (max-width: 960px) { .play-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 640px) {
+  .play .track li { font-size: 11px; }
+  .request { flex-direction: column; }
+}

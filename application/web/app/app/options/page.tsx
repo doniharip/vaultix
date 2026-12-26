@@ -69,7 +69,7 @@ function Options() {
               </div>
               {me!.isSeller
                 ? <button className="cta solid" disabled={busy} onClick={() => act(() => accept(o), "Option sold. The premium is in your wallet.")}>Accept</button>
-                : <p className="muted"><Link href="/demo/account">Turn on the option seller role</Link> to accept</p>}
+                : <p className="muted"><Link href="/app/account">Turn on the option seller role</Link> to accept</p>}
             </article>
           ))}
         </div>

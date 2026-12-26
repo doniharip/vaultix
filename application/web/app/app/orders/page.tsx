@@ -29,7 +29,7 @@ function Orders() {
         {data?.orders.map((o) => (
           <article className="item" key={o.id}>
             <div>
-              <h2><Link href={`/demo/orders/${o.id}`}>#{o.id} {o.category}: {o.deliverable}</Link></h2>
+              <h2><Link href={`/app/orders/${o.id}`}>#{o.id} {o.category}: {o.deliverable}</Link></h2>
               <p>{STATUS_TEXT[o.status]}{o.option && ` · Option: ${OPTION_TEXT[o.option.status]!.toLowerCase()}`}</p>
               <p className="muted">{o.freelancer === wallet.me!.wallet ? `Client: ${o.clientName}` : `Freelancer: ${o.freelancerName}`}</p>
             </div>

@@ -63,7 +63,7 @@ function Account() {
         <ul className="inbox">
           {inbox.data?.map((n) => (
             <li key={n.id}>
-              <Link href={`/demo/orders/${n.orderId}`} onClick={() => void api(`/notifications/${n.id}`, { method: "PATCH" }).catch(() => null)}>
+              <Link href={`/app/orders/${n.orderId}`} onClick={() => void api(`/notifications/${n.id}`, { method: "PATCH" }).catch(() => null)}>
                 {n.read ? n.text : <strong>{n.text}<span className="sr-only"> (unread)</span></strong>}
               </Link>
             </li>
