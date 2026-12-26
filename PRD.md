@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Tahap 1 sampai 4 selesai untuk demo lokal. Tahap 5 (persiapan deploy dan Base Sepolia) belum dikerjakan |
+| Status | Tahap 1 sampai 4 selesai di blockchain lokal. Tahap 5 (persiapan deploy dan Base Sepolia) belum dikerjakan |
 | Versi | 0.3 |
 | Tanggal | 25 Desember 2026 |
 | Prioritas | 1. Smart contract, 2. Backend, 3. Website |
@@ -100,7 +100,7 @@ Setelah hasil ditolak, freelancer boleh merevisi di masa negosiasi. Jika klien p
 | Masa penawaran | 48 jam | Tidak |
 | Masa pemeriksaan hasil | 48 jam | Tidak |
 | Masa pilihan klien setelah tenggat | 48 jam | Tidak |
-| Masa negosiasi sengketa | 48 jam, 0 di demo lokal | Hanya saat deploy, maksimum 48 jam |
+| Masa negosiasi sengketa | 48 jam, 0 di blockchain lokal | Hanya saat deploy, maksimum 48 jam |
 | Masa keputusan arbiter | 7 hari setelah negosiasi | Tidak |
 | Masa rating susulan | 14 hari setelah order berakhir | Tidak |
 
@@ -289,11 +289,11 @@ Blockchain tetap menjadi sumber kebenaran untuk uang dan status. Backend tidak m
 | Rating | Hanya untuk freelancer |
 | Bukti | Hasil kerja dan alasan penolakan, hanya untuk kedua pihak dan arbiter |
 | Notifikasi | Tambah permintaan opsi, opsi aktif, opsi hampir habis, dan permintaan perpanjangan |
-| Kurs | Angka informasi untuk website. Di demo lokal diubah manual, di testnet diambil dari kurs harian USD. Tidak pernah dipakai kontrak |
+| Kurs | Angka informasi untuk website. Diambil dari kurs harian USD. Tidak pernah dipakai kontrak |
 
 API daftar freelancer: `GET /freelancers`. API opsi dan kurs: `GET /options` (permintaan terbuka untuk penjual), `GET /options/mine`, dan `GET /rate`. `GET /status` memberi tahu blok terakhir yang sudah disalin backend. Penjual hanya melihat nilai, kurs, premi, tenggat, dan rating freelancer, bukan isi kesepakatan.
 
-Data demo tetap di memori. Database PostgreSQL menyusul.
+Data masih disimpan di memori. Database PostgreSQL menyusul.
 
 ## 9. Website
 
@@ -310,7 +310,7 @@ Berbahasa Inggris dan mengikuti `ui.md`. Istilah yang dipakai: *freelancer*, *cl
 | Penjual opsi | Siapkan rupiah, terima atau lewati permintaan, tunggu pekerjaan selesai, lihat arah kurs |
 | Arbiter | Buka sengketa, baca kedua pihak, bagi dana |
 
-**Aplikasi (`/app`):** aplikasi utuh yang memakai kontrak sungguhan. Di testnet penggunanya orang asli dengan MetaMask sendiri, tanpa data contoh dan tanpa peran demo.
+**Aplikasi (`/app`):** aplikasi utuh yang memakai kontrak sungguhan. Penggunanya selalu orang yang connect MetaMask sendiri, tanpa akun contoh dan tanpa peran demo, baik di lokal maupun di testnet.
 
 - **Jaringan:** Testnet (Base Sepolia) aktif. Mainnet terlihat tapi terkunci sampai kontraknya di-deploy.
 - **MetaMask:** tautan pemasangan, pindah atau tambah jaringan otomatis, status setiap langkah, dan pesan jelas saat ditolak atau ETH kurang.

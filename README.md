@@ -4,7 +4,7 @@ Escrow for Indonesian freelancers who are paid in USDC, with an option to lock t
 
 The client's payment is locked in a smart contract until the work is settled. If the freelancer wants protection from a falling rate, a third user, the option seller, locks rupiah for them in return for a premium.
 
-> **Status: local demo.** The contracts have not been audited and only use mock tokens. Do not use this with real money.
+> **Status: runs locally, not deployed yet.** The contracts have not been audited and only use mock tokens. Do not use this with real money.
 
 ## How it works
 
@@ -37,11 +37,19 @@ Stop `npm run dev` before running `npm run setup` again, because Windows locks f
 
 - <http://localhost:3000> is the landing page, with an animated walkthrough of five deals.
 - <http://localhost:3000/demo> is the role demo. Choose freelancer, client, option seller or arbiter and do only the tasks of that role. It is a simulation in the browser, so it needs no wallet, backend or blockchain.
-- <http://localhost:3000/app> is the full app that uses the contracts. On the local chain you can pick a role and choose **Enter demo**, without MetaMask.
+- <http://localhost:3000/app> is the full app that uses the contracts. It starts empty and only shows people who connected their own MetaMask and saved a profile.
 
-On the Options page of the app you can change the displayed market rate to try both outcomes. This only works on the local chain.
+MetaMask adds the local network when you connect, and the app gives you free test ETH, USDC and rupiah. To play both sides of an order, use two MetaMask accounts in two browser profiles.
 
-The demo wallets come from Anvil and their private keys are public, so never send real assets to them. In the local demo the arbiter can decide a dispute right away. The testnet deploy script gives both sides 48 hours to negotiate first.
+`npm run dev` starts a new blockchain every time. If MetaMask then reports a wrong nonce, clear its activity data for this network in the advanced settings.
+
+To decide disputes yourself, set the arbiter wallet before you start. It cannot take part in orders:
+
+```sh
+ARBITER_ADDRESS=0x... npm run dev
+```
+
+In PowerShell: `$env:ARBITER_ADDRESS="0x..."; npm run dev`. The arbiter can decide right away on the local chain. The testnet deploy script gives both sides 48 hours to negotiate first.
 
 ## Networks
 
@@ -49,11 +57,11 @@ The app follows the chain of the backend, so the same code runs in both places.
 
 | | Local (`npm run dev`) | Base Sepolia testnet |
 |---|---|---|
-| Accounts | Sample profiles, or MetaMask | Real people with their own MetaMask |
-| Market rate | Changed by hand | Daily USD rate from the European Central Bank, through [Frankfurter](https://frankfurter.dev) |
+| Accounts | People with their own MetaMask | People with their own MetaMask |
+| Test ETH | From the app | From a public faucet |
 | Proof | Transaction hashes | Links to BaseScan for every transaction, wallet and contract |
 
-Mainnet is visible in the app but locked, because no contract is deployed there. The testnet contracts are not deployed yet either.
+Both show the daily USD rate of the European Central Bank, through [Frankfurter](https://frankfurter.dev). Mainnet is visible in the app but locked, because no contract is deployed there. The testnet contracts are not deployed yet either.
 
 For the testnet, fill in `application/backend/.env.example`. The website reads `BACKEND_URL` and, if you use your own RPC, `NEXT_PUBLIC_RPC_URL` when it is built.
 
@@ -79,7 +87,7 @@ After changing a contract, run `npm run build:contracts` to update the ABI in th
 
 ## Limitations
 
-- **No database.** Sample profiles and agreements live in `application/backend/src/seed.ts`. New profiles, agreements, evidence and reviews are lost when the backend stops, and `npm run dev` starts a fresh local blockchain.
+- **No database.** Profiles, agreements, evidence and reviews are lost when the backend stops, and `npm run dev` starts a fresh local blockchain.
 - **The arbiter is centralized.** They can only divide the payment between the two sides, but you still have to trust their decision.
 - **An option can end during a long dispute.** The app warns about this when the chosen term is short.
 - **Mock rupiah.** `MockIDR` stands in for a rupiah stablecoin and has no value.
