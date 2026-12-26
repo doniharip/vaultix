@@ -41,7 +41,7 @@ Stop `npm run dev` before running `npm run setup` again, because Windows locks f
 
 MetaMask adds the local network when you connect, and the app gives you free test ETH, USDC and rupiah. To play both sides of an order, use two MetaMask accounts in two browser profiles.
 
-`npm run dev` starts a new blockchain every time. If MetaMask then reports a wrong nonce, clear its activity data for this network in the advanced settings.
+The local blockchain and database are kept in `application/.data`, so profiles and orders are still there after a restart. To start over, stop `npm run dev` and run `npm run reset`. If MetaMask then reports a wrong nonce, clear its activity data for this network in the advanced settings.
 
 To decide disputes yourself, set the arbiter wallet before you start. It cannot take part in orders:
 
@@ -63,7 +63,7 @@ The app follows the chain of the backend, so the same code runs in both places.
 
 Both show the daily USD rate of the European Central Bank, through [Frankfurter](https://frankfurter.dev). Mainnet is visible in the app but locked, because no contract is deployed there. The testnet contracts are not deployed yet either.
 
-For the testnet, fill in `application/backend/.env.example`. The website reads `BACKEND_URL` and, if you use your own RPC, `NEXT_PUBLIC_RPC_URL` when it is built.
+For the testnet, fill in `application/backend/.env.example`. It needs a PostgreSQL server in `DATABASE_URL`. Locally the backend runs PostgreSQL inside Node.js with [PGlite](https://pglite.dev), so there is nothing to install. The tables are created automatically. Once the backend is on the testnet, the homepage lists the contract addresses with links to BaseScan. The website reads `BACKEND_URL` and, if you use your own RPC, `NEXT_PUBLIC_RPC_URL` when it is built.
 
 ## Test
 
@@ -87,7 +87,6 @@ After changing a contract, run `npm run build:contracts` to update the ABI in th
 
 ## Limitations
 
-- **No database.** Profiles, agreements, evidence and reviews are lost when the backend stops, and `npm run dev` starts a fresh local blockchain.
 - **The arbiter is centralized.** They can only divide the payment between the two sides, but you still have to trust their decision.
 - **An option can end during a long dispute.** The app warns about this when the chosen term is short.
 - **Mock rupiah.** `MockIDR` stands in for a rupiah stablecoin and has no value.

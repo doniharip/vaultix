@@ -293,7 +293,7 @@ Blockchain tetap menjadi sumber kebenaran untuk uang dan status. Backend tidak m
 
 API daftar freelancer: `GET /freelancers`. API opsi dan kurs: `GET /options` (permintaan terbuka untuk penjual), `GET /options/mine`, dan `GET /rate`. `GET /status` memberi tahu blok terakhir yang sudah disalin backend. Penjual hanya melihat nilai, kurs, premi, tenggat, dan rating freelancer, bukan isi kesepakatan.
 
-Data masih disimpan di memori. Database PostgreSQL menyusul.
+Data disimpan di PostgreSQL. Di komputer sendiri PostgreSQL berjalan di dalam Node.js (PGlite), di testnet memakai server lewat `DATABASE_URL`. Salinan order dan opsi bisa dibaca ulang dari blockchain, sedangkan profil, perjanjian, bukti, dan ulasan hanya ada di database.
 
 ## 9. Website
 
@@ -354,7 +354,7 @@ Kriteria selesai: semua test lulus, branch coverage kedua kontrak minimal 95%, d
 | 3. Backend | Data contoh, dua kontrak, keeper, API opsi dan kurs |
 | 4. Website | Demo, pasar opsi, landing page, dan simulasi |
 | 5. Persiapan deploy | Data ke file, penyesuaian hosting, panduan, Base Sepolia |
-| 6. Nanti | PostgreSQL, milestone, opsi dengan beberapa penjual |
+| 6. Nanti | Milestone, opsi dengan beberapa penjual |
 
 ## 12. Risiko
 
