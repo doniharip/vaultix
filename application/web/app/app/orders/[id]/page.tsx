@@ -176,7 +176,7 @@ function Actions({ o, evidence, now, refresh }: { o: OrderDetail; evidence: Evid
   async function uploadAll(form: FormData): Promise<Hex> {
     const image = form.get("image");
     if (image instanceof File && image.size > 0) {
-      if (image.size > 5 * 1024 * 1024) throw new Error("Images can be up to 5 MB");
+      if (image.size > 4 * 1024 * 1024) throw new Error("Images can be up to 4 MB");
       await api(`/orders/${o.id}/evidence`, { raw: image, type: image.type });
     }
     const text = String(form.get("text") ?? "").trim();
@@ -211,7 +211,7 @@ function Actions({ o, evidence, now, refresh }: { o: OrderDetail; evidence: Evid
   const evidenceFields = (label: string, required: boolean) => (
     <>
       <label>{label}<textarea name="text" maxLength={2000} required={required} /></label>
-      <label>Image (optional, up to 5 MB)<input type="file" name="image" accept="image/png,image/jpeg,image/webp" /></label>
+      <label>Image (optional, up to 4 MB)<input type="file" name="image" accept="image/png,image/jpeg,image/webp" /></label>
     </>
   );
 

@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { Verified } from "@/components/verified";
 import { useWallet } from "@/lib/wallet";
 import { ChainLink, useAction } from "@/lib/ui";
@@ -14,18 +13,6 @@ export function NetworkSwitch() {
       <button aria-pressed="false" disabled>Mainnet<small>Coming soon</small></button>
     </div>
   );
-}
-
-/** Free hosting puts the backend to sleep. The first visitor waits for it to start, so tell them why. */
-export function WakingUp() {
-  const { ready, error } = useWallet();
-  const [slow, setSlow] = useState(false);
-  useEffect(() => {
-    const timer = setTimeout(() => setSlow(true), 4_000);
-    return () => clearTimeout(timer);
-  }, []);
-  if (ready || error || !slow) return null;
-  return <p className="alert" role="status">The server is waking up. This can take about a minute.</p>;
 }
 
 /** Shown while the wallet is on another network than the contracts. */
