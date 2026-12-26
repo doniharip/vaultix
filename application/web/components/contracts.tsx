@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { api, type AppConfig } from "@/lib/api";
+import { isVerified, Verified } from "./verified";
 
 const BASE_SEPOLIA = 84532;
 const EXPLORER = "https://sepolia.basescan.org/address/";
@@ -28,11 +29,11 @@ export function Contracts() {
   return (
     <section className="block" id="contracts" aria-labelledby="contracts-title">
       <h2 id="contracts-title">Check the <strong>contracts</strong></h2>
-      <p className="contracts-intro">Vaultix runs on the Base Sepolia testnet. Open a contract on BaseScan to see its transactions.</p>
+      <p className="contracts-intro">Vaultix runs on the Base Sepolia testnet. Open a contract on BaseScan to see its transactions.{contracts.every(([, , address]) => isVerified(address)) && " The source code of all four is verified, so anyone can read it."}</p>
       <ul className="contracts-list">
         {contracts.map(([name, text, address]) => (
           <li key={name}>
-            <div><h3>{name}</h3><p>{text}</p></div>
+            <div><h3>{name} <Verified address={address} /></h3><p>{text}</p></div>
             <a href={EXPLORER + address} target="_blank" rel="noreferrer">{address}<span className="sr-only"> on BaseScan</span></a>
           </li>
         ))}

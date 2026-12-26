@@ -1,5 +1,6 @@
 "use client";
 
+import { Verified } from "@/components/verified";
 import { useWallet } from "@/lib/wallet";
 import { ChainLink, useAction } from "@/lib/ui";
 
@@ -36,7 +37,7 @@ export function Contracts() {
       <p>Contracts on {network}</p>
       <ul>
         {([["Escrow", config.escrow], ["Options", config.options], ["Mock USDC", config.token], ["Mock rupiah", config.rupiah]] as const).map(([name, address]) => (
-          <li key={name}>{name} <ChainLink kind="address" value={address} /></li>
+          <li key={name}>{name} <ChainLink kind="address" value={address} /> <Verified address={address} /></li>
         ))}
       </ul>
       <p>These are test tokens with no value. The contracts have not been audited.</p>
