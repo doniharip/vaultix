@@ -70,7 +70,7 @@ Both show the daily USD rate of the European Central Bank, through [Frankfurter]
 | MockUSDC | [0x6c577ef10aFFf57d1C2EBc13DE8Dd2E9EbFe9eaB](https://sepolia.basescan.org/address/0x6c577ef10aFFf57d1C2EBc13DE8Dd2E9EbFe9eaB) |
 | MockIDR | [0x1fC29313A59cD895E734662908b776bBc8Ba548c](https://sepolia.basescan.org/address/0x1fC29313A59cD895E734662908b776bBc8Ba548c) |
 
-The source code is verified on [Sourcify](https://repo.sourcify.dev/84532/0x5651c380EB2F5B7007E099f7B311f8F51666d052) and [Blockscout](https://base-sepolia.blockscout.com/address/0x5651c380EB2F5B7007E099f7B311f8F51666d052).
+The source code of all four is verified on BaseScan, [Sourcify](https://repo.sourcify.dev/84532/0x5651c380EB2F5B7007E099f7B311f8F51666d052) and [Blockscout](https://base-sepolia.blockscout.com/address/0x5651c380EB2F5B7007E099f7B311f8F51666d052).
 
 To run the app on your computer with these contracts, use `npm run dev:testnet` instead of `npm run dev`. Its database is kept in `application/.data-testnet`. The keeper is off until you put `KEEPER_PRIVATE_KEY=0x...` in `application/backend/.env.testnet`, which Git ignores. Use a wallet that only holds a little test ETH.
 
