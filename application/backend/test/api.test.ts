@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
+import { createServer } from "node:http";
 import { after, before, test } from "node:test";
 import { account } from "../scripts/local.ts";
+import { fetchRate } from "../src/rate.ts";
 import { DEMO } from "../src/seed.ts";
 import { ARBITER, CLIENT, FREELANCER, FREELANCER_B, STRANGER, setup } from "./helpers.ts";
 
@@ -158,4 +160,24 @@ test("kurs demo hanya angka tampilan dan perlu login", async () => {
   assert.equal((await t.api.call(CLIENT, "POST", "/rate", { rate: 1 })).statusCode, 400);
   assert.equal((await t.api.call(CLIENT, "POST", "/rate", { rate: 15_000 })).statusCode, 200);
   assert.equal((await t.api.call(null, "GET", "/rate")).json().rate, 15_000);
+});
+
+test("status menunjukkan blok yang sudah disalin", async () => {
+  await t.api.indexer.tick();
+  const head = Number(await t.test.getBlockNumber({ cacheTime: 0 }));
+  assert.equal((await t.api.call(null, "GET", "/status")).json().block, head);
+});
+
+test("kurs dari API publik diperiksa sebelum dipakai", async () => {
+  const answers: Record<string, string> = { "/ok": '{"rates":{"IDR":18429.4}}', "/kosong": "{}", "/aneh": '{"rates":{"IDR":1.2}}' };
+  const server = createServer((request, response) => {
+    const answer = answers[request.url!];
+    response.writeHead(answer ? 200 : 500).end(answer);
+  }).listen(8699, "127.0.0.1");
+  try {
+    assert.equal(await fetchRate("http://127.0.0.1:8699/ok"), 18_429);
+    for (const path of ["kosong", "aneh", "mati"]) await assert.rejects(fetchRate(`http://127.0.0.1:8699/${path}`));
+  } finally {
+    server.close();
+  }
 });

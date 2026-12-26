@@ -33,8 +33,8 @@ export interface Store {
   /** Menghapus salinan data blockchain, bukan data pengguna. */
   resetChain(): Promise<void>;
 
-  /** Kurs pasar untuk tampilan saja, rupiah per 1 USDC. Kontrak tidak pernah memakainya. */
-  getRate(): Promise<number>;
+  /** Kurs pasar untuk tampilan saja, rupiah per 1 USDC. Null selama belum diketahui. Kontrak tidak pernah memakainya. */
+  getRate(): Promise<number | null>;
   setRate(rate: number): Promise<void>;
 
   addEvidence(evidence: Evidence): Promise<void>;
@@ -61,12 +61,16 @@ export class MemoryStore implements Store {
   private orders = new Map<number, Order>();
   private options = new Map<number, Option>();
   private events = new Map<string, ChainEvent>();
-  private rate = 16_000;
+  private rate: number | null;
   private nextBlock: bigint | undefined;
   private evidence = new Map<string, Evidence>();
   private reasons = new Map<string, string>();
   private reviews = new Map<string, string>();
   private notifications = new Map<string, Notification>();
+
+  constructor(rate: number | null = 16_000) {
+    this.rate = rate;
+  }
 
   async getUser(wallet: Address) {
     return this.users.get(wallet);

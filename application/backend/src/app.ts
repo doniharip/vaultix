@@ -188,6 +188,9 @@ export async function buildApp(config: Config, store: Store, chain: Chain, logge
     demo: config.demoSeed,
   }));
 
+  /** Blok terakhir yang sudah disalin. Website menunggu ini setelah transaksi, supaya tampilannya sudah terbaru. */
+  app.get("/status", async () => ({ block: Number((await store.getNextBlock()) ?? 0n) - 1 }));
+
   app.get<{ Querystring: { category?: string } }>("/freelancers", async (request) => {
     const orders = await store.listOrders();
     const { category } = request.query;
@@ -355,7 +358,7 @@ export async function buildApp(config: Config, store: Store, chain: Chain, logge
       if (client === freelancer) throw new HttpError(400, "The client cannot be your own wallet");
       const arbiter = await chain.arbiter();
       if (client === arbiter || freelancer === arbiter) throw new HttpError(400, "The arbiter cannot take part in an order");
-      if (!(await store.getUser(client))?.name) throw new HttpError(400, "This client has no Vaultix profile yet");
+      if (!(await store.getUser(client))?.name) throw new HttpError(400, "This client has no Vaultix profile yet. Ask them to connect this wallet here and save their profile first.");
       if (price < MIN_PRICE || price > MAX_UINT128) throw new HttpError(400, "The price must be at least 1 USDC");
       const { category, deliverable, notes, duration } = request.body;
       const agreement = createAgreement({ freelancer, client, category, deliverable, notes, price, duration }, config);

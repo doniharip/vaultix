@@ -3,10 +3,11 @@ import { Chain } from "./chain.ts";
 import { config } from "./config.ts";
 import { Indexer } from "./indexer.ts";
 import { Keeper } from "./keeper.ts";
+import { fetchRate } from "./rate.ts";
 import { seed } from "./seed.ts";
 import { MemoryStore } from "./store.ts";
 
-const store = new MemoryStore();
+const store = new MemoryStore(config.demoSeed ? undefined : null);
 if (config.demoSeed) await seed(store, config);
 
 const chain = new Chain(config);
@@ -23,6 +24,8 @@ function every(ms: number, name: string, task: () => Promise<void>) {
   return setInterval(run, ms);
 }
 const timers = [every(2_000, "indexer", () => indexer.tick()), every(10_000, "keeper", () => keeper.tick())];
+
+if (config.rateUrl) timers.push(every(15 * 60_000, "rate", async () => store.setRate(await fetchRate(config.rateUrl))));
 
 for (const signal of ["SIGINT", "SIGTERM"] as const)
   process.on(signal, async () => {

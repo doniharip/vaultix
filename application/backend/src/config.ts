@@ -30,6 +30,8 @@ export const config = {
   webOrigin: env.WEB_ORIGIN || "http://localhost:3000",
   port: Number(env.PORT || 4000),
   keeperKey: (env.KEEPER_PRIVATE_KEY || (local ? localKeeperKey() : undefined)) as Hex | undefined,
+  /** Kurs USD ke rupiah untuk tampilan. Di demo lokal kurs diubah manual, jadi tidak diambil dari luar. */
+  rateUrl: local ? "" : env.RATE_URL || "https://api.frankfurter.dev/v1/latest?base=USD&symbols=IDR",
   // Fitur demo (data contoh dan kurs yang bisa diubah siapa pun) tidak pernah aktif di luar blockchain lokal.
   demoSeed: local && env.DEMO_SEED !== "false",
 };
