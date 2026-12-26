@@ -74,7 +74,7 @@ The source code of all four is verified on BaseScan, [Sourcify](https://repo.sou
 
 To run the app on your computer with these contracts, use `npm run dev:testnet` instead of `npm run dev`. Its database is kept in `application/.data-testnet`. The keeper is off until you put `KEEPER_PRIVATE_KEY=0x...` in `application/backend/.env.testnet`, which Git ignores. Use a wallet that only holds a little test ETH.
 
-To host it, follow [HOSTING.md](HOSTING.md), in Indonesian. It uses Vercel for the website, Render for the backend and Neon for PostgreSQL. Locally the backend runs PostgreSQL inside Node.js with [PGlite](https://pglite.dev), so there is nothing to install. The tables are created automatically. Once the backend is on the testnet, the homepage lists the contract addresses with links to BaseScan. The website reads `BACKEND_URL` and, if you use your own RPC, `NEXT_PUBLIC_RPC_URL` when it is built.
+To host it, follow [HOSTING.md](HOSTING.md), in Indonesian. It uses one Vercel project for the website and the backend, and Neon for PostgreSQL. There the backend has no process that keeps running: it reads new blocks when someone opens the site, and once a day. Locally the backend runs PostgreSQL inside Node.js with [PGlite](https://pglite.dev), so there is nothing to install. The tables are created automatically. Once the backend is on the testnet, the homepage lists the contract addresses with links to BaseScan. If you use your own RPC, set `NEXT_PUBLIC_RPC_URL` for the website before it is built.
 
 ## Test
 

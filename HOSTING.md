@@ -2,64 +2,49 @@
 
 | Bagian | Tempat | Biaya |
 |---|---|---|
-| Database PostgreSQL | [Neon](https://neon.com) | Gratis |
-| Backend, indexer dan keeper | [Render](https://render.com) | Gratis, tidur setelah 15 menit tanpa pengunjung |
-| Website | [Vercel](https://vercel.com) | Gratis |
+| Website, backend, indexer dan keeper | [Vercel](https://vercel.com), paket Hobby | Gratis untuk proyek pribadi yang tidak komersial |
+| Database PostgreSQL | [Neon](https://neon.com), paket Free | Gratis, tanpa kartu |
 
-Kontraknya sudah ada di Base Sepolia dan alamatnya sudah tersimpan di kode, jadi tidak perlu diisi.
+Semuanya cukup satu proyek di Vercel. Kontraknya sudah ada di Base Sepolia dan alamatnya sudah tersimpan di kode, jadi tidak perlu diisi.
 
-**Jangan pernah menaruh connection string database atau private key di chat, GitHub, atau screenshot.** Isi hanya di halaman pengaturan Render.
-
-Kerjakan berurutan, karena tiap langkah memakai hasil langkah sebelumnya.
+**Jangan pernah menaruh connection string database atau private key di chat, GitHub, atau screenshot.** Isi hanya di halaman pengaturan Vercel.
 
 ## 1. Database di Neon
 
 1. Daftar, lalu buat project baru bernama `vaultix`.
-2. Pilih region **Singapore**, sama dengan backend.
-3. Klik **Connect**, lalu salin connection string. Awalannya `postgresql://`.
+2. Pilih region **US East (N. Virginia)**, karena backend di Vercel secara bawaan juga berjalan di sana. Database yang jauh dari backend membuat setiap halaman lambat.
+3. Klik **Connect**, biarkan **Connection pooling** menyala, lalu salin connection string. Awalannya `postgresql://`.
 
-Tabel dibuat sendiri oleh backend saat pertama kali menyala.
+Tabel dibuat sendiri oleh backend saat pertama kali dibuka.
 
-## 2. Backend di Render
+## 2. Website di Vercel
 
-1. Daftar dengan akun GitHub, lalu izinkan Render membaca repo `vaultix`.
-2. Pilih **New**, **Blueprint**, lalu repo `vaultix`. Render membaca `render.yaml` dari repo.
-3. Isi nilai yang diminta:
+1. Daftar dengan akun GitHub, paket **Hobby**.
+2. Pilih **Add New**, **Project**, lalu izinkan Vercel membaca repo `vaultix` saja dan klik **Import**.
+3. Ubah **Root Directory** menjadi `application/web`. Kalau ada pilihan **Include files outside the root directory**, biarkan menyala, karena kode backend ada di luar folder itu.
+4. Di **Environment Variables**, tambahkan:
 
 | Nama | Isi |
 |---|---|
 | `DATABASE_URL` | Connection string dari Neon |
-| `WEB_ORIGIN` | `http://localhost:3000` untuk sementara, diganti di langkah 4 |
-| `KEEPER_PRIVATE_KEY` | Private key wallet keeper. Boleh dikosongkan dulu, lihat langkah 5 |
+| `KEEPER_PRIVATE_KEY` | Private key wallet keeper. Boleh dilewati dulu, lihat langkah 3 |
 
-4. Tunggu sampai statusnya **Live**, lalu salin alamatnya, misalnya `https://vaultix-backend.onrender.com`.
-5. Buka alamat itu ditambah `/status`. Kalau muncul `{"block":...}`, backend dan database sudah tersambung. Angkanya `-1` hanya di awal, sebelum blok pertama selesai disalin.
+5. Klik **Deploy**, lalu buka alamat website yang diberikan, misalnya `https://vaultix.vercel.app`.
 
-## 3. Website di Vercel
+Login hanya bisa dari alamat utama itu, bukan dari alamat preview yang berbeda di setiap deploy. Kalau nanti memakai domain sendiri dan login ditolak, isi `WEB_ORIGIN` dengan alamatnya, misalnya `https://vaultix.id`.
 
-1. Daftar dengan akun GitHub, pilih **Add New**, **Project**, lalu import repo `vaultix`.
-2. Ubah **Root Directory** menjadi `application/web`.
-3. Di **Environment Variables**, tambahkan `BACKEND_URL` berisi alamat Render dari langkah 2.
-4. Klik **Deploy**, lalu salin alamat website, misalnya `https://vaultix.vercel.app`.
+Setiap push ke `main` otomatis memperbarui website. Setelah mengubah Environment Variables, lakukan **Redeploy**.
 
-`BACKEND_URL` dibaca saat build. Kalau nilainya diganti, lakukan **Redeploy**.
-
-## 4. Hubungkan website ke backend
-
-1. Di Render, buka `vaultix-backend`, lalu **Environment**.
-2. Ganti `WEB_ORIGIN` dengan alamat website dari langkah 3, lalu simpan. Backend menyala ulang sendiri.
-
-Login hanya bisa dari alamat yang persis sama dengan `WEB_ORIGIN`. Alamat preview Vercel, yang berbeda di setiap deploy, tidak bisa dipakai untuk login.
-
-## 5. Keeper
+## 3. Keeper
 
 Keeper menjalankan batas waktu, misalnya membayar freelancer saat klien diam 48 jam. Tanpa keeper, tombolnya tetap ada di halaman order.
 
 1. Kirim sekitar 0,001 ETH **Base Sepolia** ke wallet keeper.
-2. Isi `KEEPER_PRIVATE_KEY` di Render. Pakai wallet khusus testnet, jangan wallet yang menyimpan aset asli.
+2. Isi `KEEPER_PRIVATE_KEY` di Vercel, lalu **Redeploy**. Pakai wallet khusus testnet, jangan wallet yang menyimpan aset asli.
 
-## 6. Periksa hasilnya
+## 4. Periksa hasilnya
 
+- [ ] Alamat website ditambah `/api/status` menampilkan `{"block":...}`
 - [ ] Homepage menampilkan **Check the contracts** dengan empat alamat
 - [ ] `/app` memuat kurs dan tombol **Connect wallet**
 - [ ] Login dengan MetaMask berhasil
@@ -68,17 +53,21 @@ Keeper menjalankan batas waktu, misalnya membayar freelancer saat klien diam 48 
 
 ## Yang perlu diketahui
 
-- **Backend gratis tidur.** Setelah 15 menit sepi, pengunjung pertama menunggu sekitar satu menit. Homepage tetap langsung terbuka, dan `/app` menampilkan pemberitahuan.
-- **Keeper ikut tidur.** `application/web/vercel.json` meminta Vercel membangunkan backend sekali sehari, jadi pembayaran otomatis bisa terlambat sampai sekitar sehari. Dana tetap aman di kontrak.
-- **Jangan pasang layanan yang membuat backend terus menyala** selama memakai Neon gratis. Backend membaca database setiap 2 detik, jadi database ikut menyala dan jatah 100 CU-jam per bulan habis sebelum akhir bulan.
+- **Tidak ada program yang terus menyala.** Blok baru dibaca dan keeper dijalankan saat ada yang membuka website, ditambah sekali sehari lewat jadwal di `application/web/vercel.json`. Kalau sepi, pembayaran otomatis bisa terlambat sampai sekitar sehari. Dana tetap aman di kontrak.
+- **Kunjungan pertama setelah lama sepi** beberapa detik lebih lambat, karena database dan backend baru bangun.
+- **Batas gratis.** Kalau batas pemakaian Vercel atau Neon terlewati, layanannya dijeda dan tidak ada tagihan. Pemakaian portofolio biasanya jauh di bawahnya.
 - **Data di komputer sendiri tidak ikut pindah.** Profil, isi kesepakatan, dan bukti dari `npm run dev:testnet` ada di `application/.data-testnet`. Order lama tetap ada di blockchain, tapi halamannya tidak bisa dibuka di website yang baru karena isi kesepakatannya tidak ada di sana.
 
 ## Jika ada masalah
 
 | Gejala | Penyebab |
 |---|---|
-| Deploy Vercel gagal dengan `BACKEND_URL is required on Vercel` | Langkah 3 nomor 3 belum diisi |
-| `Requests from this origin are not allowed` saat login | `WEB_ORIGIN` tidak sama dengan alamat website |
-| Render gagal dengan `DATABASE_URL is required` | Connection string Neon belum diisi |
-| Render gagal dengan `KEEPER_PRIVATE_KEY is not a valid private key` | Yang disalin bukan private key, misalnya alamat wallet atau seed phrase |
-| `The backend cannot be reached` | Backend sedang bangun atau mati. Tunggu semenit, muat ulang, lalu lihat **Logs** di Render |
+| Deploy gagal dengan `DATABASE_URL is required on Vercel` | Langkah 2 nomor 4 belum diisi |
+| Deploy gagal dengan `KEEPER_PRIVATE_KEY is not a valid private key` | Yang disalin bukan private key, misalnya alamat wallet atau seed phrase |
+| Deploy gagal dengan `Can't resolve '../../../../backend/...'` | File di luar Root Directory tidak ikut, lihat langkah 2 nomor 3 |
+| `The backend could not start` | `DATABASE_URL` salah, atau RPC sedang bermasalah. Penyebabnya ada di **Logs** di Vercel |
+| `Requests from this origin are not allowed` saat login | Website dibuka dari alamat preview, bukan alamat utama |
+
+## Menjalankan backend di server sendiri
+
+Backend juga bisa berjalan sebagai program biasa yang membaca blockchain setiap 2 detik. Isi `application/backend/.env.example` di server itu, jalankan `npm start` di `application/backend`, lalu isi `BACKEND_URL` di Vercel dengan alamat HTTPS server tersebut.
