@@ -1,3 +1,4 @@
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { getAddress, isHex, toHex, type Address, type Hex } from "viem";
 import { mnemonicToAccount } from "viem/accounts";
@@ -6,7 +7,8 @@ import { mnemonicToAccount } from "viem/accounts";
 export const ANVIL_MNEMONIC = "test test test test test test test test test test test junk";
 
 const env = process.env;
-const chainId = Number(env.CHAIN_ID || 31337);
+// Blockchain lokal tidak ada di Vercel, jadi di sana pilihannya langsung Base Sepolia.
+const chainId = Number(env.CHAIN_ID || (env.VERCEL ? 84532 : 31337));
 const local = chainId === 31337;
 
 /** Kontrak yang dipakai per jaringan. Alamat lokal selalu sama karena wallet pertama Anvil men-deploy empat kontrak ini lebih dulu. */
@@ -52,6 +54,9 @@ function keeperKey(): Hex | undefined {
 // Di hosting, folder data bisa hilang setiap deploy. Jadi di luar blockchain lokal tempat penyimpanannya harus dipilih dengan sengaja.
 if (!local && !env.DATABASE_URL && !env.DATA_DIR) throw new Error(`DATABASE_URL is required for chain ${chainId}`);
 
+/** Alamat produksi diberikan oleh Vercel, jadi tidak perlu diisi sendiri. */
+const vercelOrigin = env.VERCEL_PROJECT_PRODUCTION_URL && `https://${env.VERCEL_PROJECT_PRODUCTION_URL}`;
+
 export const config = {
   chainId,
   rpcUrl: env.RPC_URL || deployment?.rpcUrl || "http://127.0.0.1:8545",
@@ -61,14 +66,14 @@ export const config = {
   options: address("OPTIONS_ADDRESS", deployment?.options),
   startBlock: BigInt(env.START_BLOCK || deployment?.startBlock || 0),
   confirmations: BigInt(env.CONFIRMATIONS || (local ? 0 : 3)),
-  webOrigin: env.WEB_ORIGIN || "http://localhost:3000",
+  webOrigin: env.WEB_ORIGIN || vercelOrigin || "http://localhost:3000",
   port: Number(env.PORT || 4000),
-  /** Di komputer sendiri backend tidak terbuka ke jaringan. Hosting mengisi 0.0.0.0. */
+  /** Di komputer sendiri backend tidak terbuka ke jaringan. Server sendiri mengisi 0.0.0.0. */
   host: env.HOST || "127.0.0.1",
   keeperKey: keeperKey(),
   /** Tanpa URL, database lokal disimpan di folder data bersama isi blockchain lokal. */
   databaseUrl: env.DATABASE_URL || undefined,
-  dataDir: env.DATA_DIR || fileURLToPath(new URL("../../.data/", import.meta.url)),
+  dataDir: env.DATA_DIR || join(dirname(fileURLToPath(import.meta.url)), "../../.data"),
   local,
   /** Kurs USD ke rupiah, hanya untuk tampilan. */
   rateUrl: env.RATE_URL || "https://api.frankfurter.dev/v1/latest?base=USD&symbols=IDR",

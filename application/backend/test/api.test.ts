@@ -120,7 +120,7 @@ test("bukti: jenis file diperiksa dari isinya dan aksesnya terbatas", async () =
   const uploaded = await t.api.call(CLIENT, "POST", url, PNG, "image/png");
   assert.equal(uploaded.statusCode, 200);
   assert.equal((await t.api.call(CLIENT, "POST", url, Buffer.from("<script>"), "image/png")).statusCode, 415);
-  assert.equal((await t.api.call(CLIENT, "POST", url, Buffer.alloc(5 * 1024 * 1024 + 1), "image/png")).statusCode, 413);
+  assert.equal((await t.api.call(CLIENT, "POST", url, Buffer.alloc(4 * 1024 * 1024 + 1), "image/png")).statusCode, 413);
   assert.equal((await t.api.call(STRANGER, "POST", url, PNG, "image/png")).statusCode, 404);
 
   const file = `/evidence/${uploaded.json().id}`;

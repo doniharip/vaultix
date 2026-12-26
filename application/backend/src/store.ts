@@ -91,8 +91,6 @@ function upsert(db: Queries, table: string, key: string, row: Row) {
 /** Satu-satunya pintu ke database. */
 export class Store {
   private db: Db;
-  /** Kurs pasar untuk tampilan saja, rupiah per 1 USDC. Diambil ulang saat backend menyala. */
-  private rate: number | null = null;
 
   constructor(db: Db) {
     this.db = db;
@@ -212,9 +210,18 @@ export class Store {
       [orderId],
     );
   }
-  /** Menyimpan satu potongan blok sekaligus. Event yang sudah ada dilewati. */
-  async applyBlocks(orders: Order[], options: Option[], events: ChainEvent[], cursor: Cursor) {
-    await this.db.transaction(async (tx) => {
+  /**
+   * Menyimpan satu potongan blok sekaligus. Event yang sudah ada dilewati.
+   * Di Vercel beberapa salinan backend bisa berjalan bersamaan. Jika `previous` bukan lagi blok terakhir, salinan lain
+   * sudah lebih dulu, jadi tidak ada yang disimpan supaya data lama tidak menimpa yang baru. Null berarti belum ada blok.
+   */
+  async applyBlocks(orders: Order[], options: Option[], events: ChainEvent[], cursor: Cursor, previous?: bigint | null) {
+    return this.db.transaction(async (tx) => {
+      await tx.query("SELECT pg_advisory_xact_lock(84533)");
+      if (previous !== undefined) {
+        const { rows } = await tx.query("SELECT value FROM meta WHERE key = 'cursor'");
+        if ((rows[0] ? BigInt(rows[0].value.split(":")[0]) : null) !== previous) return false;
+      }
       for (const o of orders)
         await upsert(tx, "orders", "id", {
           id: o.id,
@@ -253,6 +260,7 @@ export class Store {
           [e.key, e.orderId, e.name, JSON.stringify(e.args, (_k, v) => (typeof v === "bigint" ? v.toString() : v)), e.txHash, e.block.toString()],
         );
       await upsert(tx, "meta", "key", { key: "cursor", value: `${cursor.block}:${cursor.hash}` });
+      return true;
     });
   }
   /** Blok terakhir yang sudah disalin. */
@@ -270,11 +278,23 @@ export class Store {
     });
   }
 
+  /** Kurs pasar untuk tampilan saja, rupiah per 1 USDC. */
   async getRate() {
-    return this.rate;
+    return (await this.one((r) => Number(r.value), "SELECT value FROM meta WHERE key = 'rate'", [])) ?? null;
   }
   async setRate(rate: number) {
-    this.rate = rate;
+    await upsert(this.db, "meta", "key", { key: "rate", value: String(rate) });
+  }
+
+  /** Mengembalikan true jika pekerjaan ini belum dijalankan siapa pun selama `ms` terakhir, sekaligus mencatatnya. */
+  async claim(job: string, ms: number) {
+    const now = Date.now();
+    const { rows } = await this.db.query(
+      `INSERT INTO meta VALUES ($1, $2) ON CONFLICT (key) DO UPDATE SET value = excluded.value
+       WHERE meta.value::bigint <= $3 RETURNING key`,
+      [`job:${job}`, String(now), now - ms],
+    );
+    return rows.length > 0;
   }
 
   async addEvidence(e: Evidence) {

@@ -14,7 +14,8 @@ import type { Agreement, Evidence, Option, Order, User } from "./types.ts";
 const COOKIE = "vaultix_session";
 const SESSION_MS = 24 * 3_600_000;
 const NONCE_MS = 5 * 60_000;
-const MAX_IMAGE = 5 * 1024 * 1024;
+/** Vercel menolak kiriman di atas 4,5 MB. */
+const MAX_IMAGE = 4 * 1024 * 1024;
 const MAX_EVIDENCE_PER_USER = 10;
 /** Batas yang sama dengan konstanta kontrak. */
 /** Opsi minimal berakhir 3 hari setelah tenggat. */

@@ -52,6 +52,7 @@ export class Indexer {
     try {
       const head = (await this.chain.head()) - this.options.confirmations;
       const cursor = await this.store.getCursor();
+      let previous = cursor ? cursor.block : null;
       let from = cursor ? cursor.block + 1n : this.options.startBlock;
       if (cursor) {
         const hash = await this.chain.blockHash(cursor.block);
@@ -59,18 +60,20 @@ export class Indexer {
         if (!hash && !this.options.local) return;
         if (hash !== cursor.hash) {
           await this.store.resetChain();
+          previous = null;
           from = this.options.startBlock;
         }
       }
       while (from <= head) {
         const to = from + this.chunk - 1n < head ? from + this.chunk - 1n : head;
         try {
-          await this.process(from, to);
+          if (!(await this.process(from, to, previous))) return; // salinan backend lain sudah lebih dulu
         } catch (error) {
           if (to - from < MIN_CHUNK) throw error;
           this.chunk = (to - from + 1n) / 2n;
           continue;
         }
+        previous = to;
         from = to + 1n;
       }
     } finally {
@@ -78,7 +81,7 @@ export class Indexer {
     }
   }
 
-  private async process(from: bigint, to: bigint) {
+  private async process(from: bigint, to: bigint, previous: bigint | null) {
     const logs = await this.chain.events(from, to);
     const events: ChainEvent[] = [];
     for (const log of logs) {
@@ -104,7 +107,7 @@ export class Indexer {
     if (!hash) throw new Error(`Block ${to} is not available yet`);
     // Notifikasi lebih dulu dan aman diulang, jadi tidak ada yang hilang jika backend mati di antara keduanya.
     for (const event of events) await this.notify(event, byId.get(event.orderId)!, optionById.get(event.orderId));
-    await this.store.applyBlocks(orders, options, events, { block: to, hash });
+    return this.store.applyBlocks(orders, options, events, { block: to, hash }, previous);
   }
 
   private async notify(event: ChainEvent, order: Order, option?: Option) {

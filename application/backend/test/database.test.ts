@@ -71,7 +71,10 @@ async function read(store: Store) {
   assert.equal(await store.getOrder(Number.NaN), undefined);
   // Potongan blok yang gagal di tengah tidak boleh tersimpan sebagian.
   await assert.rejects(store.applyBlocks([{ ...order, status: "Completed" }], [], [{ ...event, key: "k", txHash: null as never }], { block: 10n, hash: HASH }));
+  // Salinan backend yang tertinggal tidak boleh menimpa data yang lebih baru.
+  for (const previous of [null, 7n]) assert.equal(await store.applyBlocks([{ ...order, status: "Active" }], [], [], { block: 8n, hash: HASH }, previous), false);
   assert.deepEqual([(await store.getOrder(1))!.status, (await store.getCursor())!.block], ["Submitted", 9n]);
+  assert.deepEqual([await store.claim("uji", 60_000), await store.claim("uji", 60_000), await store.claim("uji", -1)], [true, false, true]);
 }
 
 test("database lokal: semua data sama setelah ditutup dan dibuka lagi", async () => {
