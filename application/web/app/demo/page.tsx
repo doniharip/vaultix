@@ -18,7 +18,7 @@ export default function DemoPage() {
           </article>
         ))}
       </div>
-      <p className="muted real">Want to use the real contracts? <Link href="/app">Open the app</Link>. For now it only runs on a local test blockchain.</p>
+      <p className="muted real">Want to use the real contracts? <Link href="/app">Open the app</Link>. It uses test tokens on the Base Sepolia testnet.</p>
     </>
   );
 }
