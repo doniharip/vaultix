@@ -56,15 +56,19 @@ const ERRORS: Record<string, string> = {
 const NO_GAS = "This wallet has no ETH to pay for gas. Get free test ETH first, from the steps on the Freelancers page.";
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const codeOf = (error: unknown) => (error as { code?: number } | null)?.code;
+const hasCode = (error: unknown, code: number) =>
+  codeOf(error) === code || (error instanceof BaseError && !!error.walk((e) => codeOf(e) === code));
 /** Wallets answer 4001 when the person says no, and -32002 while another request is still open. */
 const rejected = (error: unknown) =>
-  codeOf(error) === 4001 || (error instanceof BaseError && !!error.walk((e) => e instanceof UserRejectedRequestError || codeOf(e) === 4001));
-const alreadyOpen = (error: unknown) =>
-  codeOf(error) === -32002 || (error instanceof BaseError && !!error.walk((e) => codeOf(e) === -32002));
+  hasCode(error, 4001) || (error instanceof BaseError && !!error.walk((e) => e instanceof UserRejectedRequestError));
+const alreadyOpen = (error: unknown) => hasCode(error, -32002);
+/** The wallet named an account, but does not let this site use it. */
+const notAllowed = (error: unknown) => hasCode(error, 4100);
 
 export function errorText(error: unknown) {
   if (rejected(error)) return "You declined the request in your wallet. Nothing was sent.";
   if (alreadyOpen(error)) return "Your wallet already has a request open. Open the wallet to answer it.";
+  if (notAllowed(error)) return "Your wallet does not let this site use that account. Open MetaMask, disconnect this site, then connect again and tick the account you want to use.";
   if (error instanceof BaseError && error.walk((e) => e instanceof InsufficientFundsError)) return NO_GAS;
   if (error instanceof BaseError) {
     const revert = error.walk((e) => e instanceof ContractFunctionRevertedError);
@@ -167,7 +171,7 @@ function useWalletState() {
       try {
         await wallet.switchChain({ id: chain.id });
       } catch (e) {
-        if (rejected(e) || alreadyOpen(e)) throw e;
+        if (rejected(e) || alreadyOpen(e) || notAllowed(e)) throw e;
         await wallet.addChain({ chain: chain as Chain });
       }
     }
@@ -185,7 +189,17 @@ function useWalletState() {
     }
   }
 
-  const login = () => phased(signIn);
+  const login = () => phased(async () => {
+    try {
+      await signIn();
+    } catch (e) {
+      if (!notAllowed(e)) throw e;
+      // An old permission can name an account that the wallet no longer allows here. Asking again replaces it.
+      setPhase("Choose the account again in your wallet…");
+      await window.ethereum!.request({ method: "wallet_requestPermissions", params: [{ eth_accounts: {} }] });
+      await signIn();
+    }
+  });
   const switchNetwork = () => phased(() => useNetwork(signer!.provider));
 
   async function signIn() {
