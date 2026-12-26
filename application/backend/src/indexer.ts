@@ -3,7 +3,9 @@ import { notification } from "./notification.ts";
 import type { Store } from "./store.ts";
 import type { ChainEvent, Option, Order } from "./types.ts";
 
-const CHUNK = 2_000n;
+/** Jumlah blok per permintaan. Tiap RPC punya batas sendiri, jadi angkanya mengecil setiap kali permintaan ditolak. */
+const MAX_CHUNK = 2_000n;
+const MIN_CHUNK = 100n;
 
 const CLOSED_TEXT: Partial<Record<Order["status"], string>> = {
   Completed: "is complete and the freelancer has been paid",
@@ -33,6 +35,7 @@ interface Options {
 /** Menyalin event kontrak ke penyimpanan. Aman diulang karena setiap event punya kunci unik. */
 export class Indexer {
   private running = false;
+  private chunk = MAX_CHUNK;
   private chain: Chain;
   private store: Store;
   private options: Options;
@@ -60,8 +63,14 @@ export class Indexer {
         }
       }
       while (from <= head) {
-        const to = from + CHUNK - 1n < head ? from + CHUNK - 1n : head;
-        await this.process(from, to);
+        const to = from + this.chunk - 1n < head ? from + this.chunk - 1n : head;
+        try {
+          await this.process(from, to);
+        } catch (error) {
+          if (to - from < MIN_CHUNK) throw error;
+          this.chunk = (to - from + 1n) / 2n;
+          continue;
+        }
         from = to + 1n;
       }
     } finally {

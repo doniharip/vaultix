@@ -161,3 +161,4 @@ application/contracts/out/
 application/contracts/cache/
 application/contracts/broadcast/
 application/.data/
+application/.data-testnet/

@@ -14,7 +14,9 @@ if (actualChainId !== config.chainId) throw new Error(`The RPC is on chain ${act
 
 const db = await openDb({ url: config.databaseUrl, dir: join(config.dataDir, "db") });
 const store = new Store(db);
-await store.bindDeployment(`${config.chainId}:${config.escrow}:${await chain.blockHash(config.startBlock)}`);
+const firstBlock = await chain.blockHash(config.startBlock);
+if (!firstBlock) throw new Error(`The RPC does not have block ${config.startBlock} yet. Try again.`);
+await store.bindDeployment(`${config.chainId}:${config.escrow}:${firstBlock}`);
 
 const indexer = new Indexer(chain, store, config);
 const keeper = new Keeper(chain, store, config, config.keeperKey);

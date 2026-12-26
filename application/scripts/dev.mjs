@@ -1,8 +1,11 @@
 // Menyalakan Vaultix di komputer sendiri: blockchain Anvil, backend, lalu website. Tekan Ctrl+C untuk mematikan semuanya.
+// Dengan argumen "testnet", backend memakai kontrak di Base Sepolia dan tidak ada blockchain lokal.
 import { spawn, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 const dir = (name) => fileURLToPath(new URL(`../${name}/`, import.meta.url));
+const testnet = process.argv[2] === "testnet";
+const env = testnet ? { ...process.env, CHAIN_ID: "84532", DATA_DIR: dir(".data-testnet") } : process.env;
 const children = [];
 let stopping = false;
 
@@ -19,7 +22,7 @@ function stop(code = 0) {
 
 function start(name, cwd, args, readyText) {
   return new Promise((resolve) => {
-    const child = spawn(process.execPath, args, { cwd: dir(cwd), stdio: ["ignore", "pipe", "inherit"] });
+    const child = spawn(process.execPath, args, { cwd: dir(cwd), env, stdio: ["ignore", "pipe", "inherit"] });
     children.push(child);
     child.stdout.on("data", (chunk) => {
       const text = String(chunk);
@@ -38,7 +41,7 @@ function start(name, cwd, args, readyText) {
 process.on("SIGINT", () => stop());
 process.on("SIGTERM", () => stop());
 
-await start("blockchain", "backend", ["scripts/dev-chain.ts"], "Anvil is ready");
-await start("backend", "backend", ["src/server.ts"], "Server listening");
+if (!testnet) await start("blockchain", "backend", ["scripts/dev-chain.ts"], "Anvil is ready");
+await start("backend", "backend", [...(testnet ? ["--env-file-if-exists=.env.testnet"] : []), "src/server.ts"], "Server listening");
 await start("web", "web", ["node_modules/next/dist/bin/next", "dev", "-p", "3000"], "Ready");
-console.log("\nVaultix is ready at http://localhost:3000");
+console.log(`\nVaultix is ready at http://localhost:3000${testnet ? " (Base Sepolia testnet)" : ""}`);
