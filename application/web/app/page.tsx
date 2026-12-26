@@ -7,10 +7,11 @@ import { Simulation } from "@/components/simulation";
 import "./landing.css";
 import "./scenes.css";
 
-const RISKS: { side: string; label: string; messages: [day: string, text: string][]; points: string[][] }[] = [
+const RISKS: { side: string; label: string; scam: string; messages: [day: string, text: string][]; points: string[][] }[] = [
   {
     side: "If you are the freelancer",
-    label: "Without Vaultix, a freelancer writes three messages over nine days. The client starts to type but never answers.",
+    label: "Without Vaultix, a freelancer writes three messages over nine days. The client starts to type but never answers, keeps the files and does not pay.",
+    scam: "The client has your files and is gone.",
     messages: [["Day 1", "All files are delivered!"], ["Day 4", "Did everything arrive?"], ["Day 9", "Hello? When will you pay?"]],
     points: [
       ["You work first.", "The files are delivered, and the client stops replying."],
@@ -19,7 +20,8 @@ const RISKS: { side: string; label: string; messages: [day: string, text: string
   },
   {
     side: "If you are the client",
-    label: "Without Vaultix, a client writes three messages over nine days. The freelancer starts to type but never answers.",
+    label: "Without Vaultix, a client writes three messages over nine days. The freelancer starts to type but never answers, and keeps the deposit.",
+    scam: "The freelancer has your money and is gone.",
     messages: [["Day 1", "I just sent the deposit."], ["Day 5", "How is it going?"], ["Day 9", "Can I have my money back?"]],
     points: [
       ["You pay first.", "The deposit is gone, and the work never arrives."],
@@ -81,10 +83,10 @@ export default function Landing() {
       <section className="block" aria-labelledby="background">
         <h2 id="background" data-reveal=""><Headline light="Someone always" bold="goes first" /></h2>
         <div className="risks">
-          {RISKS.map(({ side, label, messages, points }) => (
+          {RISKS.map(({ side, label, scam, messages, points }) => (
             <div key={side}>
               <h3 data-reveal="">{side}</h3>
-              <Unanswered messages={messages} label={label} />
+              <Unanswered messages={messages} label={label} scam={scam} />
               {points.map(([title, text]) => <p key={title} data-reveal=""><strong>{title}</strong> {text}</p>)}
             </div>
           ))}

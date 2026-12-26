@@ -57,10 +57,13 @@ export function Flow() {
 const GAP = 2.3;
 
 /** What happens without an escrow: someone keeps writing while the other side almost answers. */
-export function Unanswered({ messages, label }: { messages: [day: string, text: string][]; label: string }) {
-  const length = messages.length * GAP + 2.6;
+export function Unanswered({ messages, label, scam }: { messages: [day: string, text: string][]; label: string; scam: string }) {
+  const asked = messages.length * GAP;
+  const length = asked + 4.5;
   const ref = useScene<HTMLDivElement>((root) => {
     const items = all(root, ".said");
+    const ignored = all(root, ".ignored");
+    const ending = one(root, ".scam");
     const typing = one(root, ".reply");
     const dots = all(typing, "i");
     return (time) => {
@@ -71,9 +74,14 @@ export function Unanswered({ messages, label }: { messages: [day: string, text: 
         item.style.opacity = String(shown * (1 - end));
         item.style.transform = `translateY(${((1 - shown) * 14).toFixed(1)}px)`;
       });
+      // Once the dots stop, it is clear that this message gets no answer.
+      ignored.forEach((mark, i) => (mark.style.opacity = String(ease(t, i * GAP + 1.9, i * GAP + 2.2))));
+      const over = ease(t, asked + 0.1, asked + 0.6);
+      ending.style.opacity = String(over * (1 - end));
+      ending.style.transform = `scale(${(0.92 + over * 0.08).toFixed(3)})`;
       // The dots appear after every message and vanish again.
       const wait = t % GAP;
-      const on = t < messages.length * GAP ? ease(wait, 0.9, 1.1) * (1 - ease(wait, 1.8, 2)) : 0;
+      const on = t < asked ? ease(wait, 0.9, 1.1) * (1 - ease(wait, 1.8, 2)) : 0;
       typing.style.opacity = String(on);
       dots.forEach((dot, i) => (dot.style.transform = `translateY(${(Math.sin(t * 9 - i * 0.9) * 2.5).toFixed(1)}px)`));
     };
@@ -82,8 +90,11 @@ export function Unanswered({ messages, label }: { messages: [day: string, text: 
     <div className="chat" ref={ref}>
       <p className="without"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>Without Vaultix</p>
       <div className="chat-lines" role="img" aria-label={label}>
-        {messages.map(([day, text]) => <p key={day} className="said"><small>{day}</small><span>{text}</span></p>)}
-        <span className="reply"><i /><i /><i /></span>
+        {messages.map(([day, text]) => <p key={day} className="said"><small>{day}<b className="ignored">No reply</b></small><span>{text}</span></p>)}
+        <div className="chat-end">
+          <span className="reply"><i /><i /><i /></span>
+          <p className="scam"><strong>Scammed</strong>{scam}</p>
+        </div>
       </div>
     </div>
   );

@@ -18,10 +18,16 @@
 .chat { margin: 24px 0; padding: 18px; border: 1.5px dashed #ffd23f; border-radius: 14px; }
 .risks .chat .without { display: inline-flex; gap: 8px; margin-bottom: 18px; padding: 5px 14px 5px 10px; border-radius: 99px; background: #ffd23f; color: #000; font-weight: 600; }
 .without svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; }
-.chat-lines { min-height: 188px; display: grid; align-content: start; justify-items: end; gap: 10px; }
+.chat-lines { display: grid; align-content: start; justify-items: end; gap: 10px; }
 .risks .chat p { display: flex; align-items: center; gap: 12px; padding: 0; border: 0; font-size: 15px; line-height: 1.4; }
 .chat .said span { padding: 9px 16px; border-radius: 18px 18px 4px 18px; background: #fff; color: #000; font-weight: 500; }
 .chat small { font-size: 13px; color: var(--soft); white-space: nowrap; }
+.chat .ignored { display: block; color: #ffd23f; font-weight: 600; text-align: right; }
+/* The dots and the ending share one place, so the box keeps its height. */
+.chat-end { justify-self: stretch; display: grid; align-items: center; margin-top: 6px; }
+.chat-end > * { grid-area: 1 / 1; }
+.risks .chat .scam { flex-wrap: wrap; gap: 2px 10px; padding: 11px 16px; border-radius: 10px; background: #ffd23f; color: #000; transform-origin: 0 50%; }
+.risks .chat .scam strong { font-weight: 700; color: #000; }
 .reply { justify-self: start; display: flex; gap: 5px; padding: 13px 16px; border: 1.5px solid rgba(255, 255, 255, .45); border-radius: 18px 18px 18px 4px; }
 .reply i { width: 6px; height: 6px; border-radius: 50%; background: #fff; }
 
