@@ -33,6 +33,7 @@ export function Header() {
             ))}
           </ul>
         </nav>
+        <Link href="/demo" className="cta">Try the Demo</Link>
       </header>
       <div className="wallet">
         <NetworkSwitch />

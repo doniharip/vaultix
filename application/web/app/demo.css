@@ -2,6 +2,10 @@
 .demo { padding: clamp(24px, 4.7vh, 40px) var(--pad-x) 96px; min-height: 100svh; }
 .demo-nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; min-height: 40px; }
 .demo-nav .nav-links { flex-wrap: wrap; gap: 8px clamp(18px, 3vw, 44px); }
+.demo-nav nav { margin-left: auto; }
+.demo-nav .cta { min-height: 44px; }
+/* The button stays next to the logo and the links get their own line. */
+@media (max-width: 860px) { .demo-nav nav { order: 1; flex-basis: 100%; } }
 .wallet { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 24px; padding: 16px 0; border-block: 1px solid var(--line); }
 .wallet p { margin-right: auto; font-weight: 300; }
 

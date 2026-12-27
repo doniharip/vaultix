@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { Logo } from "@/components/logo";
 import { RoleNav } from "./nav";
@@ -16,6 +17,7 @@ export default function DemoLayout({ children }: { children: ReactNode }) {
       <header className="demo-nav">
         <Logo />
         <RoleNav />
+        <Link href="/app" className="cta solid">Order now</Link>
       </header>
       <p className="notice">This is a simulation. It needs no wallet, uses no real money, and saves nothing.</p>
       <main>{children}</main>
