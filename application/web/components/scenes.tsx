@@ -180,6 +180,13 @@ const X = { freelancer: 62, vault: 210, client: 358 };
 const THROW = 0.6;
 
 /** The page stands still here. Scrolling throws the top card off the pile, and the drawing follows the next one. */
+/** The card on top follows from how far the page has scrolled through the deck. */
+function cardAt(root: HTMLElement, pinned: HTMLElement, count: number) {
+  const room = root.offsetHeight - pinned.offsetHeight;
+  const top = root.getBoundingClientRect().top;
+  return { room, top, index: Math.min(count - 1, Math.max(0, Math.floor((-top / room) * count))) };
+}
+
 export function Rules({ rules, children }: { rules: string[][]; children: ReactNode }) {
   const ref = useScene<HTMLDivElement>((root) => {
     const pinned = one(root, ".deck-view");
@@ -188,20 +195,21 @@ export function Rules({ rules, children }: { rules: string[][]; children: ReactN
     const words = all(root, ".coin-g text");
     const [clock, clockText, fill, vault, held, note] = [".clock-g", ".clock-g text", ".clock-fill", ".vault-g", ".held", ".note"].map((s) => one(root, s));
     const [when, bar] = [one(root, ".when strong"), one(root, ".when i")];
+    const [previous, next] = [one(root, ".previous"), one(root, ".next")];
     const paid = { freelancer: one(root, ".paid-freelancer"), client: one(root, ".paid-client") };
     /** For each card: 0 on the pile, 1 thrown away. */
     const thrown = cards.map(() => 0);
     let current = -1;
     let since = 0;
     return (time, step) => {
-      const room = root.offsetHeight - pinned.offsetHeight;
-      const scrolled = -root.getBoundingClientRect().top / room;
-      const index = Math.min(rules.length - 1, Math.max(0, Math.floor(scrolled * rules.length)));
+      const index = cardAt(root, pinned, rules.length).index;
       if (index !== current) {
         // Someone who arrives from below finds the first cards already gone.
         if (current === -1) thrown.fill(1, 0, index);
         current = index;
         since = time;
+        previous.setAttribute("aria-disabled", String(index === 0));
+        next.setAttribute("aria-disabled", String(index === rules.length - 1));
       }
       thrown.forEach((value, i) => {
         thrown[i] = i < index ? Math.min(1, value + step / THROW) : Math.max(0, value - step / THROW);
@@ -243,11 +251,20 @@ export function Rules({ rules, children }: { rules: string[][]; children: ReactN
       });
     };
   });
+  /** Moves the page to the middle of another card, so the buttons and scrolling never disagree. The pinned view stays where it is. */
+  const turn = (by: number) => {
+    const root = ref.current!;
+    const { room, top, index } = cardAt(root, one(root, ".deck-view"), rules.length);
+    const target = index + by;
+    if (target < 0 || target >= rules.length) return;
+    window.scrollTo({ top: window.scrollY + top + ((target + 0.5) / rules.length) * room, behavior: "instant" });
+  };
   return (
     <div className="deck" ref={ref} style={{ "--cards": rules.length } as React.CSSProperties}>
       <div className="deck-view">
         {children}
         <div className="deck-body">
+          <div className="deck-pile">
           <ol className="cards">
             {rules.map(([title, text], i) => (
               <li key={title} className="card" style={{ zIndex: rules.length - i }}>
@@ -257,6 +274,11 @@ export function Rules({ rules, children }: { rules: string[][]; children: ReactN
               </li>
             ))}
           </ol>
+          <div className="deck-buttons">
+            <button type="button" className="previous" aria-disabled="true" onClick={() => turn(-1)}>Previous</button>
+            <button type="button" className="next" onClick={() => turn(1)}>Next</button>
+          </div>
+          </div>
           <div className="rules-stage" aria-hidden="true">
             <p className="when"><span>This happens when</span><strong>{MOVES[0]!.when}</strong><i /></p>
         <svg viewBox="0 24 420 256">
