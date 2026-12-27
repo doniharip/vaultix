@@ -180,12 +180,17 @@ const X = { freelancer: 62, vault: 210, client: 358 };
 const THROW = 0.6;
 
 /** The page stands still here. Scrolling throws the top card off the pile, and the drawing follows the next one. */
+/** Seconds for one slow blink of the arrow that points down. */
+const BLINK = 2.6;
+
 /** The card on top follows from how far the page has scrolled through the deck. */
 function cardAt(root: HTMLElement, pinned: HTMLElement, count: number) {
   const room = root.offsetHeight - pinned.offsetHeight;
   const top = root.getBoundingClientRect().top;
   return { room, top, index: Math.min(count - 1, Math.max(0, Math.floor((-top / room) * count))) };
 }
+
+const Arrow = ({ d }: { d: string }) => <svg viewBox="0 0 24 24" aria-hidden="true"><path d={d} /></svg>;
 
 export function Rules({ rules, children }: { rules: string[][]; children: ReactNode }) {
   const ref = useScene<HTMLDivElement>((root) => {
@@ -195,7 +200,7 @@ export function Rules({ rules, children }: { rules: string[][]; children: ReactN
     const words = all(root, ".coin-g text");
     const [clock, clockText, fill, vault, held, note] = [".clock-g", ".clock-g text", ".clock-fill", ".vault-g", ".held", ".note"].map((s) => one(root, s));
     const [when, bar] = [one(root, ".when strong"), one(root, ".when i")];
-    const [previous, next] = [one(root, ".previous"), one(root, ".next")];
+    const [previous, next, down] = [one(root, ".previous"), one(root, ".next"), one(root, ".deck-down")];
     const paid = { freelancer: one(root, ".paid-freelancer"), client: one(root, ".paid-client") };
     /** For each card: 0 on the pile, 1 thrown away. */
     const thrown = cards.map(() => 0);
@@ -219,10 +224,11 @@ export function Rules({ rules, children }: { rules: string[][]; children: ReactN
       cards.forEach((card, i) => {
         const out = away[i]!;
         const depth = Math.max(0, i - gone);
-        card.style.transform = `translate(${(-115 * out).toFixed(2)}%, ${(depth * 18 - out * 60).toFixed(1)}px) rotate(${(-16 * out).toFixed(2)}deg) scale(${(1 - depth * 0.05).toFixed(4)})`;
+        card.style.transform = `translate(${(-115 * out).toFixed(2)}%, calc(var(--peek) * ${depth.toFixed(3)} - ${(out * 60).toFixed(1)}px)) rotate(${(-16 * out).toFixed(2)}deg) scale(${(1 - depth * 0.05).toFixed(4)})`;
         card.style.opacity = String(1 - ease(out, 0.55, 1));
         card.style.setProperty("--shade", `${Math.min(66, depth * 26).toFixed(1)}%`);
       });
+      down.style.opacity = (0.65 + 0.35 * Math.cos((time * 2 * Math.PI) / BLINK)).toFixed(3);
       const p = ((time - since) % RULE_TIME) / RULE_TIME;
       when.textContent = MOVES[index]!.when;
       bar.style.transform = `scaleX(${p.toFixed(4)})`;
@@ -256,9 +262,12 @@ export function Rules({ rules, children }: { rules: string[][]; children: ReactN
     const root = ref.current!;
     const { room, top, index } = cardAt(root, one(root, ".deck-view"), rules.length);
     const target = index + by;
-    if (target < 0 || target >= rules.length) return;
+    if (target < 0 || target >= rules.length) return false;
     window.scrollTo({ top: window.scrollY + top + ((target + 0.5) / rules.length) * room, behavior: "instant" });
+    return true;
   };
+  /** Does what scrolling down does: the next card, and after the last one the part below. */
+  const down = () => turn(1) || window.scrollTo({ top: window.scrollY + ref.current!.getBoundingClientRect().bottom });
   return (
     <div className="deck" ref={ref} style={{ "--cards": rules.length } as React.CSSProperties}>
       <div className="deck-view">
@@ -274,10 +283,8 @@ export function Rules({ rules, children }: { rules: string[][]; children: ReactN
               </li>
             ))}
           </ol>
-          <div className="deck-buttons">
-            <button type="button" className="previous" aria-disabled="true" onClick={() => turn(-1)}>Previous</button>
-            <button type="button" className="next" onClick={() => turn(1)}>Next</button>
-          </div>
+          <button type="button" className="deck-turn previous" aria-label="Previous rule" aria-disabled="true" onClick={() => turn(-1)}><Arrow d="M15 5l-7 7 7 7" /></button>
+          <button type="button" className="deck-turn next" aria-label="Next rule" onClick={() => turn(1)}><Arrow d="M9 5l7 7-7 7" /></button>
           </div>
           <div className="rules-stage" aria-hidden="true">
             <p className="when"><span>This happens when</span><strong>{MOVES[0]!.when}</strong><i /></p>
@@ -308,6 +315,7 @@ export function Rules({ rules, children }: { rules: string[][]; children: ReactN
         </svg>
           </div>
         </div>
+        <button type="button" className="deck-down" aria-label="Scroll down" onClick={down}><Arrow d="M5 9l7 7 7-7" /></button>
       </div>
     </div>
   );

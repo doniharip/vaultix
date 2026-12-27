@@ -56,18 +56,24 @@
 /* Rules: a pile of cards that stays in place while the page scrolls past it */
 .block.pinned { padding-top: 0; scroll-margin-top: 0; margin-top: clamp(24px, 4vw, 64px); }
 .deck { height: calc(100svh + var(--cards) * 65svh); }
-.deck-view { position: sticky; top: 0; height: 100svh; display: flex; flex-direction: column; justify-content: center; gap: clamp(20px, 5vh, 64px); }
+.deck-view { position: sticky; top: 0; height: 100svh; padding-bottom: 56px; display: flex; flex-direction: column; justify-content: center; gap: clamp(20px, 5vh, 64px); }
 .deck h2 { font-size: min(clamp(30px, 5.2vw, 84px), 9vh); }
 .deck-body { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(40px, 7vw, 120px); align-items: center; }
-.cards { position: relative; height: clamp(230px, 42vh, 380px); margin-bottom: 72px; list-style: none; }
-.card { position: absolute; inset: 0; display: flex; flex-direction: column; padding: clamp(20px, 2.4vw, 40px); border-radius: 18px; background: color-mix(in srgb, #fff, #000 var(--shade, 0%)); color: #000; box-shadow: 0 0 0 1.5px #000; transform-origin: 50% 100%; will-change: transform; }
+.cards { position: relative; height: clamp(230px, 42vh, 380px); list-style: none; }
+.card { position: absolute; inset: 0; display: flex; flex-direction: column; padding: clamp(20px, 2.4vw, 40px) 76px; border-radius: 18px; background: color-mix(in srgb, #fff, #000 var(--shade, 0%)); color: #000; box-shadow: 0 0 0 1.5px #000; transform-origin: 50% 100%; will-change: transform; }
 .card-count { font-size: 15px; font-weight: 500; }
 .card h3 { margin-top: auto; font-size: clamp(22px, 2.6vw, 42px); line-height: 1.15; font-weight: 700; letter-spacing: -.02em; }
 .card p { margin-top: 10px; font-size: clamp(15px, 1.2vw, 19px); line-height: 1.5; max-width: 34em; }
-.deck-buttons { position: relative; z-index: 1; display: flex; gap: 10px; }
-.deck-buttons button { min-height: 44px; padding: 8px 22px; border: 1.5px solid #fff; border-radius: 99px; background: #000; color: #fff; font-size: 15px; font-weight: 600; cursor: pointer; transition: background .2s, color .2s; }
-.deck-buttons button:not([aria-disabled="true"]):hover { background: #fff; color: #000; }
-.deck-buttons [aria-disabled="true"] { border-color: rgba(255, 255, 255, .35); color: rgba(255, 255, 255, .55); cursor: default; }
+.deck-pile { --peek: 18px; position: relative; margin-bottom: 56px; }
+.deck-turn { position: absolute; z-index: 9; top: 0; bottom: 0; margin: auto 0; }
+.deck-turn.previous { left: 14px; }
+.deck-turn.next { right: 14px; }
+.deck-turn, .deck-down { width: 48px; height: 48px; padding: 10px; border: 0; border-radius: 50%; background: none; color: #000; cursor: pointer; }
+.deck-turn:not([aria-disabled="true"]):hover { background: rgba(0, 0, 0, .1); }
+.deck-turn[aria-disabled="true"] { opacity: .25; cursor: default; }
+.deck-turn:focus-visible { outline-color: #2f5bff; outline-offset: 0; }
+.deck-down { position: absolute; left: 50%; bottom: 8px; margin-left: -24px; color: #b0b0b0; }
+:is(.deck-turn, .deck-down) svg { display: block; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
 .when { position: relative; max-width: 620px; margin: 0 auto clamp(8px, 2vh, 24px); padding-bottom: 14px; border-bottom: 2px solid var(--line); }
 .when span { display: block; font-size: 15px; color: var(--soft); }
 .when strong { display: block; font-size: clamp(19px, 1.9vw, 30px); line-height: 1.25; font-weight: 600; letter-spacing: -.02em; }
@@ -144,17 +150,19 @@
 @media (max-width: 760px) {
   .flow-track .pill:nth-child(even) { display: none; }
   .pill { padding: 7px 14px; }
-  .deck-body { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .deck-body { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .rules-stage { order: -1; }
-  .rules-stage svg { max-width: min(420px, 48vh); }
-  .cards { height: clamp(180px, 27vh, 230px); margin-bottom: 40px; }
-  /* No room under the pile on a phone, so the buttons lie on the card, next to its number. */
-  .deck-pile { position: relative; }
-  .deck-buttons { position: absolute; z-index: 9; top: 8px; right: 10px; gap: 6px; }
-  .deck-buttons button { padding: 6px 15px; border-color: #000; font-size: 14px; }
-  .deck-buttons button:not([aria-disabled="true"]):hover { background: #000; color: #fff; }
-  .deck-buttons [aria-disabled="true"] { background: #fff; border-color: rgba(0, 0, 0, .3); color: rgba(0, 0, 0, .6); }
-  .deck-buttons button:focus-visible { outline-color: #2f5bff; outline-offset: 2px; }
+  .rules-stage svg { max-width: min(420px, 40vh); }
+  .cards { height: clamp(212px, 30vh, 240px); }
+  .card h3 { font-size: 20px; }
+  .card p { margin-top: 6px; font-size: 14px; }
+  .deck-view { padding-bottom: 48px; gap: 16px; }
+  .deck-pile { --peek: 10px; margin-bottom: 30px; }
+  .card { padding: 14px 48px; }
+  .deck-turn { width: 44px; height: 44px; }
+  .deck-turn.previous { left: 2px; }
+  .deck-turn.next { right: 2px; }
+  .deck-down { bottom: 2px; }
   .chart-pair { grid-template-columns: minmax(0, 1fr); }
 }
 /* Room for two lines, so the page does not jump when the next condition is longer. */
