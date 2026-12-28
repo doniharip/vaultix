@@ -339,9 +339,10 @@ const rupiah = (n: number) => `Rp${Math.round(n / 1_000) * 1_000 === n ? n.toLoc
 function RateCase({ title, direction }: { title: string; direction: 1 | -1 }) {
   const end = LOCKED + direction * 1_000;
   const falls = direction < 0;
+  const move = falls ? "Swap at the locked rate" : "Sell at the market";
   const ref = useScene<HTMLElement>((root) => {
     const [line, gap] = [one(root, ".market-line"), one(root, ".gap")];
-    const [dot, tag, sold, locked] = [".dot-now", ".dot-now span", ".sold", ".kept"].map((s) => one(root, s));
+    const [dot, tag, sold, locked, best, done] = [".dot-now", ".dot-now span", ".sold", ".kept", ".best", ".job-done"].map((s) => one(root, s));
     return (time) => {
       const u = Math.min(1, (time % ROUND) / 5.4);
       const count = Math.max(1, Math.round(u * POINTS));
@@ -358,12 +359,15 @@ function RateCase({ title, direction }: { title: string; direction: 1 | -1 }) {
       tag!.textContent = `Market Rp${Math.round(now).toLocaleString("en-US")}`;
       sold!.textContent = rupiah(now * AMOUNT);
       locked!.textContent = rupiah(Math.max(now, LOCKED) * AMOUNT);
+      // The USDC only arrives when the job is done, so there is nothing to decide before that.
+      done!.classList.toggle("reached", u === 1);
+      best!.textContent = u === 1 ? move : "Wait until the job is done";
     };
   });
   return (
     <figure className={falls ? "rate-case falls" : "rate-case"} ref={ref}>
       <figcaption>{title}</figcaption>
-      <div className="chart-area" role="img" aria-label={`The market rate goes from 16,000 to ${end.toLocaleString("en-US")} rupiah, while the locked rate stays at 16,000.`}>
+      <div className="chart-area" role="img" aria-label={`Between the start and the end of the job, the market rate goes from 16,000 to ${end.toLocaleString("en-US")} rupiah. The locked rate stays at 16,000.`}>
         <svg viewBox="0 0 100 100" preserveAspectRatio="none">
           <polygon className={falls ? "gap covered" : "gap"} />
           <line x1="0" x2="100" y1={height(LOCKED)} y2={height(LOCKED)} className="locked-line blue" />
@@ -373,10 +377,14 @@ function RateCase({ title, direction }: { title: string; direction: 1 | -1 }) {
         <span className="axis" style={{ top: `${height(LOCKED)}%` }}>Locked at Rp16,000</span>
         <span className={falls ? "dot-now below" : "dot-now"}><span /></span>
       </div>
+      <div className="job-line">
+        <p><strong>Job starts</strong>Rate locked</p>
+        <p className="job-done reached"><strong>Job done</strong>Escrow pays 950 USDC</p>
+      </div>
       <dl className="chart-values">
         <div><dt>950 USDC at the market</dt><dd className="sold">{rupiah(end * AMOUNT)}</dd></div>
         <div><dt>With the option</dt><dd className="kept">{rupiah(Math.max(end, LOCKED) * AMOUNT)}</dd></div>
-        <div><dt>Best move</dt><dd className="best">{falls ? "Swap at the locked rate" : "Sell at the market"}</dd></div>
+        <div><dt>Best move</dt><dd className="best">{move}</dd></div>
       </dl>
     </figure>
   );
@@ -386,8 +394,8 @@ export function RateChart() {
   return (
     <div className="chart">
       <div className="chart-pair">
-        <RateCase title="If the rate falls" direction={-1} />
-        <RateCase title="If the rate rises" direction={1} />
+        <RateCase title="The rate falls before the job is done" direction={-1} />
+        <RateCase title="The rate rises before the job is done" direction={1} />
       </div>
       <p>Example rates, not live ones. The premium is not deducted.</p>
     </div>

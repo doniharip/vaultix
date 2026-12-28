@@ -130,7 +130,12 @@
 .dot-now span { position: absolute; left: 24px; bottom: 16px; padding: 4px 12px; border-radius: 99px; background: #fff; color: #000; font-size: 14px; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .dot-now.below span { bottom: auto; top: 16px; }
 .dot-now.flip span { left: auto; right: 0; }
-.chart-values { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 32px; padding: 24px 0 14px; }
+.job-line { display: flex; justify-content: space-between; gap: 16px; padding-top: 26px; font-size: 14px; line-height: 1.45; color: var(--soft); }
+.job-line strong { display: block; font-size: 15px; font-weight: 600; color: #fff; }
+.job-done { padding: 6px 12px; margin: -6px 0 0; border-radius: 8px; text-align: right; transition: background .3s, color .3s; }
+.job-done.reached, .job-done.reached strong { color: #000; }
+.job-done.reached { background: #ffd23f; }
+.chart-values { display: grid; align-items: end; grid-template-columns: 1fr 1fr; gap: 16px 32px; padding: 24px 0 14px; }
 .chart-values dt { font-size: 14px; color: var(--soft); }
 .chart-values dd { font-size: clamp(18px, 2vw, 32px); line-height: 1.25; font-weight: 600; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
 .chart-values div:last-child { grid-column: 1 / -1; }

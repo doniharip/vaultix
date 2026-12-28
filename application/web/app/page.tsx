@@ -129,14 +129,15 @@ export default function Landing() {
 
       <section className="block" id="rate">
         <h2 data-reveal=""><Headline light="Rates move." bold="Yours can stay." /></h2>
+        <p className="after-title" data-reveal="">The escrow makes sure you get paid when the job is done. But a job can take weeks, and by then your USDC may be worth less rupiah. So you can lock the rate while you work, and use it when the escrow pays you.</p>
         <div data-reveal=""><RateChart /></div>
         <dl className="rules">
           {OPTION_RULES.map(([title, text]) => <div key={title} data-reveal=""><dt>{title}</dt><dd>{text}</dd></div>)}
         </dl>
         <div className="payouts rates">
           <table>
-            <caption data-reveal="">What 950 USDC is worth, with a rate locked at Rp16,000</caption>
-            <thead><tr data-reveal=""><th scope="col">Market rate</th><th scope="col">No option</th><th scope="col">With option</th><th scope="col">Best move</th></tr></thead>
+            <caption data-reveal="">What the 950 USDC from a finished job is worth, with a rate locked at Rp16,000</caption>
+            <thead><tr data-reveal=""><th scope="col">Rate when the job is done</th><th scope="col">No option</th><th scope="col">With option</th><th scope="col">Best move</th></tr></thead>
             <tbody>
               {RATES.map(([market, without, withOption, move]) => (
                 <tr key={market} data-reveal=""><th scope="row">{market}</th><td className="zero">{without}</td><td>{withOption}</td><td className="move">{move}</td></tr>
